@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ATSEP COM Voice Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #EEF1F0;
+    --panel: #FFFFFF;
+    --panel-2: #F5F7F6;
+    --border: #D6DDDA;
+    --text: #14201C;
+    --muted: #5B6B65;
+    --accent: #B4750F;
+    --accent-soft: #F3E2C4;
+    --good: #2F7A52;
+    --good-soft: #DCEFE3;
+    --bad: #A3402F;
+    --bad-soft: #F6DEDA;
+    --mono: 'IBM Plex Mono', ui-monospace, monospace;
+    --sans: 'IBM Plex Sans', system-ui, sans-serif;
+    --radius: 10px;
+    --shadow: 0 1px 2px rgba(20,32,28,0.06), 0 6px 20px rgba(20,32,28,0.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #10151A;
+      --panel: #171E24;
+      --panel-2: #1D262D;
+      --border: #2A343C;
+      --text: #E7EDEB;
+      --muted: #8CA098;
+      --accent: #E0A840;
+      --accent-soft: #3A311C;
+      --good: #6FC298;
+      --good-soft: #163024;
+      --bad: #E28271;
+      --bad-soft: #33201C;
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #10151A;
+    --panel: #171E24;
+    --panel-2: #1D262D;
+    --border: #2A343C;
+    --text: #E7EDEB;
+    --muted: #8CA098;
+    --accent: #E0A840;
+    --accent-soft: #3A311C;
+    --good: #6FC298;
+    --good-soft: #163024;
+    --bad: #E28271;
+    --bad-soft: #33201C;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 620px;
+    margin: 0 auto;
+    padding: 28px 18px 60px;
+  }
+  header.top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 22px;
+    cursor: pointer;
+  }
+  header.top h1 {
+    font-size: 19px;
+    letter-spacing: 0.2px;
+    margin: 0;
+  }
+  header.top .tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  h2.section-title {
+    font-size: 13px;
+    text-transform: none;
+    color: var(--muted);
+    margin: 0 0 12px;
+    font-weight: 600;
+  }
+  .mode-tabs {
+    display: flex;
+    gap: 6px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 4px;
+    margin-bottom: 16px;
+  }
+  .mode-tabs button {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 8px 6px;
+    border-radius: 6px;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .mode-tabs button.active {
+    background: var(--panel);
+    color: var(--text);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+  }
+  .section-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  .section-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    background: var(--panel-2);
+  }
+  .section-row.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .section-row .name { font-size: 14px; font-weight: 500; }
+  .section-row .count { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .radio-dot, .check-box {
+    width: 16px; height: 16px; border-radius: 50%;
+    border: 1.5px solid var(--muted);
+    flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .check-box { border-radius: 4px; }
+  .section-row.selected .radio-dot, .section-row.selected .check-box { border-color: var(--accent); }
+  .section-row.selected .radio-dot::after {
+    content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+  }
+  .section-row.selected .check-box::after {
+    content: '✓'; font-size: 11px; color: var(--accent); font-weight: 700;
+  }
+  .row-flex { display: flex; align-items: center; gap: 10px; }
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 2px;
+    font-size: 14px;
+  }
+  .toggle-row + .toggle-row { border-top: 1px solid var(--border); }
+  .switch {
+    width: 38px; height: 22px; border-radius: 20px;
+    background: var(--border);
+    position: relative; cursor: pointer; flex-shrink: 0;
+    transition: background 0.15s;
+  }
+  .switch.on { background: var(--accent); }
+  .switch::after {
+    content: ''; position: absolute; top: 2px; left: 2px;
+    width: 18px; height: 18px; border-radius: 50%; background: var(--panel);
+    transition: transform 0.15s;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+  }
+  .switch.on::after { transform: translateX(16px); }
+  .pool-line {
+    font-family: var(--mono); font-size: 12px; color: var(--muted);
+    margin: 10px 0 14px;
+  }
+  button.primary {
+    width: 100%;
+    background: var(--accent);
+    color: #1A1204;
+    border: none;
+    padding: 13px;
+    border-radius: 8px;
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  button.primary:disabled { opacity: 0.4; cursor: not-allowed; }
+  button.ghost {
+    width: 100%;
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 11px;
+    border-radius: 8px;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+  .history-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 9px 0;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+  }
+  .history-item:last-child { border-bottom: none; }
+  .history-item .label { color: var(--muted); font-family: var(--mono); font-size: 11.5px; }
+  .history-item .score { font-weight: 700; }
+  .history-item .trend { font-family: var(--mono); margin-left: 6px; }
+  .trend.up { color: var(--good); }
+  .trend.down { color: var(--bad); }
+  .trend.flat { color: var(--muted); }
+  .best-line { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .empty-note { font-size: 13px; color: var(--muted); }
+
+  /* Quiz screen */
+  .progress-bar {
+    position: sticky; top: env(safe-area-inset-top, 0px);
+    height: 5px; background: var(--border);
+    border-radius: 3px; overflow: hidden; z-index: 5; margin-bottom: 16px;
+  }
+  .progress-bar > div { height: 100%; background: var(--accent); transition: width 0.2s; }
+  .quiz-meta {
+    display: flex; align-items: center; justify-content: space-between;
+    font-family: var(--mono); font-size: 12px; color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .quiz-meta .timer { color: var(--text); font-weight: 600; }
+  .quiz-meta .timer.low { color: var(--bad); }
+  .q-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 16px; margin-bottom: 12px;
+    scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 48px);
+  }
+  .q-card.active { border-color: var(--accent); }
+  .q-num { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-bottom: 6px; }
+  .q-text { font-size: 15px; line-height: 1.45; margin-bottom: 12px; }
+  .opt {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 11px; border: 1px solid var(--border); border-radius: 8px;
+    margin-bottom: 7px; cursor: pointer; font-size: 14px; line-height: 1.4;
+    background: var(--panel-2);
+  }
+  .opt .letter {
+    font-family: var(--mono); font-weight: 700; font-size: 12px;
+    color: var(--muted); border: 1px solid var(--border); border-radius: 5px;
+    width: 20px; height: 20px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  }
+  .opt.selected { border-color: var(--accent); background: var(--accent-soft); }
+  .opt.selected .letter { border-color: var(--accent); color: var(--accent); }
+  .opt.correct { border-color: var(--good); background: var(--good-soft); }
+  .opt.correct .letter { border-color: var(--good); color: var(--good); }
+  .opt.incorrect { border-color: var(--bad); background: var(--bad-soft); }
+  .opt.incorrect .letter { border-color: var(--bad); color: var(--bad); }
+  .submit-bar {
+    position: sticky; bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--bg); padding: 12px 0 4px; margin-top: 6px;
+  }
+  .submit-bar .hint { text-align: center; font-size: 12px; color: var(--muted); margin-top: 8px; }
+
+  /* Results */
+  .score-hero { text-align: center; padding: 10px 0 18px; }
+  .score-hero .big { font-family: var(--mono); font-size: 44px; font-weight: 700; }
+  .score-hero .pass { color: var(--good); }
+  .score-hero .fail { color: var(--bad); }
+  .score-hero .verdict { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .breakdown-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 0; font-size: 13.5px; border-bottom: 1px solid var(--border);
+  }
+  .breakdown-row:last-child { border-bottom: none; }
+  .breakdown-row .bfrac { font-family: var(--mono); color: var(--muted); }
+  .results-actions { display: flex; gap: 8px; margin-top: 4px; }
+  .results-actions button { flex: 1; }
+
+  .infobtn { width:auto; display:inline-block; padding:7px 12px; margin:4px 0 0; font-size:12.5px; }
+  .infobox { margin-top:10px; padding:11px 12px; border:1px solid var(--accent); background:var(--accent-soft); border-radius:8px; font-size:13.5px; line-height:1.5; }
+  .infobox strong { display:block; margin-bottom:4px; }
+  details.rev { border-bottom:1px solid var(--border); padding:9px 0; font-size:13.5px; }
+  details.rev:last-child { border-bottom:none; }
+  details.rev summary { cursor:pointer; line-height:1.4; }
+  details.rev .infobox { margin-top:8px; }
+  .tiles { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px; }
+  .tile { background:var(--panel-2); border:1px solid var(--border); border-radius:8px; padding:10px 8px; text-align:center; }
+  .tile b { display:block; font-family:var(--mono); font-size:20px; }
+  .tile span { font-size:11px; color:var(--muted); }
+  .bar { height:7px; background:var(--panel-2); border:1px solid var(--border); border-radius:6px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:var(--accent); }
+  .secacc { margin:9px 0; font-size:13px; }
+  .secacc .r { display:flex; justify-content:space-between; margin-bottom:4px; gap:8px; }
+  .secacc .r em { font-style:normal; font-family:var(--mono); color:var(--muted); font-size:12px; white-space:nowrap; }
+  .sub { font-size:12px; color:var(--muted); margin:14px 0 6px; font-weight:600; text-transform:uppercase; letter-spacing:.04em; }
+  svg.chart { width:100%; height:auto; display:block; }
+  svg.chart text { fill:var(--muted); font-family:var(--mono); font-size:9px; }
+  select.sel, input.srch { width:100%; padding:11px; border:1px solid var(--border); border-radius:8px; background:var(--panel-2); color:var(--text); font-family:var(--sans); font-size:14px; margin-bottom:10px; }
+  .fc { min-height:170px; }
+  .fc .q-text { font-size:17px; margin:8px 0 14px; }
+  .btnrow { display:flex; gap:8px; } .btnrow button { flex:1; margin-top:8px; }
+  .sres { border-bottom:1px solid var(--border); padding:11px 0; font-size:14px; }
+  .sres:last-child { border-bottom:none; }
+  .sres .sec { font-family:var(--mono); font-size:11px; color:var(--muted); }
+  .sres .ans { color:var(--good); font-weight:600; margin:4px 0; }
+  .sres .inf { color:var(--muted); font-size:13px; }
+  .abbr { margin-top:9px; font-size:12.5px; color:var(--muted); line-height:1.65; }
+  .abbr b { color:var(--text); font-family:var(--mono); font-weight:600; }
+  a.more { display:inline-block; margin-top:9px; font-size:13px; font-weight:600; color:var(--accent); text-decoration:none; }
+  a.more:hover { text-decoration:underline; }
+  kbd {
+    font-family: var(--mono); font-size: 11px; border: 1px solid var(--border);
+    border-radius: 4px; padding: 1px 5px; background: var(--panel-2);
+  }
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+    display: flex; align-items: center; justify-content: center; z-index: 50; padding: 20px;
+  }
+  .modal {
+    background: var(--panel); border-radius: var(--radius); padding: 20px;
+    max-width: 340px; width: 100%; box-shadow: var(--shadow);
+  }
+  .modal p { font-size: 14px; line-height: 1.5; margin: 0 0 16px; }
+  .modal .actions { display: flex; gap: 8px; }
+  .hidden { display: none !important; }
+.section-row .count{white-space:nowrap}.dia{display:block;width:100%;max-width:400px;height:auto;margin:12px auto}</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+   QUESTION BANK — replace this with your own questions.
+   Each question needs: section, question, options (array),
+   and correct (index of the right option, 0-based).
+   Add as many sections / questions as you like.
+   ============================================================ */
+const QUESTIONS = [{"section": "101 – A-G transmission and reception", "question": "Which modulation carries A-G voice?", "options": ["FM", "SSB-SC", "DSB-TC AM", "DSB-SC"], "correct": 2, "info": "A-G voice is DSB-TC (A3E). FM is not used here; SSB-SC and DSB-SC suppress the carrier.", "guide": "s101"}, {"section": "101 – A-G transmission and reception", "question": "In a low level AM transmitter, modulation happens:", "options": ["before the power amplifier", "after it", "at the antenna", "in the matching unit"], "correct": 0, "info": "Low level means modulating before amplification. After the amplifier or at the antenna is too late; the matching unit only matches impedance.", "guide": "s101"}, {"section": "101 – A-G transmission and reception", "question": "A controller’s transmission sounds distorted and measured modulation is 110%. Why?", "options": ["Squelch too high", "Over-modulation", "Image frequency", "Low sensitivity"], "correct": 1, "info": "Over 100% distorts. Squelch and sensitivity are receiver matters; image frequency is unrelated to depth.", "guide": "s101"}, {"section": "101 – A-G transmission and reception", "question": "VOGAD exists to:", "options": ["filter harmonics", "hold audio level and modulation depth steady", "cancel echo", "match impedance"], "correct": 1, "info": "That is its purpose. Harmonics go to the harmonic filter, echo to cancellers, impedance to the matching unit.", "guide": "s101"}, {"section": "101 – A-G transmission and reception", "question": "A superheterodyne receiver converts incoming signals to:", "options": ["audio directly", "the image frequency", "HF", "an intermediate frequency"], "correct": 3, "info": "The IF is fixed. Audio comes after demodulation; image is unwanted; HF is just a band.", "guide": "s101"}, {"section": "101 – A-G transmission and reception", "question": "Hiss blasts from a receiver when nobody is transmitting. Which circuit should silence it?", "options": ["AGC", "PLL", "Squelch", "Clipper"], "correct": 2, "info": "Squelch mutes with no signal. AGC levels output, PLL sets frequency, clipper trims TX peaks.", "guide": "s101"}, {"section": "101 – A-G transmission and reception", "question": "Rejecting a signal on a neighbouring channel is:", "options": ["selectivity", "fidelity", "sensitivity", "efficiency"], "correct": 0, "info": "Fidelity is faithful audio, sensitivity is weak-signal pickup, efficiency is about power.", "guide": "s101"}, {"section": "101 – A-G transmission and reception", "question": "The minimum SINAD in the RX test is:", "options": ["1.2 dB", "12 dB", "60 dB", "120 dB"], "correct": 1, "info": "12 dB. 1.2 is too low to understand; 60 is an adjacent-channel figure; 120 is absurdly high.", "guide": "s101"}, {"section": "101 – A-G transmission and reception", "question": "Two transmitters at f1 and f2 cause a problem at 2f2 − f1. This is:", "options": ["co-channel interference", "jamming", "intermodulation", "squelch break"], "correct": 2, "info": "A third-order product. Co-channel is the same frequency; jamming is deliberate; squelch break is not this.", "guide": "s101"}, {"section": "101 – A-G transmission and reception", "question": "Which instrument measures transmitter frequency stability?", "options": ["Voltmeter", "Ohmmeter", "Fluxmeter", "Frequency counter"], "correct": 3, "info": "Only it reads frequency. The others measure voltage, resistance and magnetic flux.", "guide": "s101"}, {"section": "101 – A-G transmission and reception", "question": "VSWR describes:", "options": ["antenna-to-line matching", "audio distortion", "modulation depth", "channel spacing"], "correct": 0, "info": "THD covers distortion, modulation index covers depth, spacing is the channel plan.", "guide": "s101"}, {"section": "101 – A-G transmission and reception", "question": "Why was 8.33 kHz spacing introduced?", "options": ["Better audio fidelity", "Spectrum congestion", "Longer range", "Lower power"], "correct": 1, "info": "Three channels in one. It does not improve audio, range or power.", "guide": "s101"}, {"section": "101 – A-G transmission and reception", "question": "In the deck’s transmitter frequency set-up, what terminates the RF path?", "options": ["The antenna", "A dummy load", "A headset", "A multicoupler"], "correct": 1, "info": "The power goes through the wattmeter into a dummy load, so nothing is radiated.", "guide": "s101"}, {"section": "101 – A-G transmission and reception", "question": "Which stage does the Morse key control in a CW transmitter?", "options": ["Low-pass filter", "Antenna", "Keying stage", "Audio amplifier"], "correct": 2, "info": "The key switches the carrier on and off at the keying stage. CW has no audio amplifier.", "guide": "s101"}, {"section": "101 – A-G transmission and reception", "question": "What are the two intermediate frequencies in the deck’s double conversion receiver?", "options": ["455 MHz and 10.7 kHz", "100 MHz and 110.7 MHz", "21.4 MHz and 1 MHz", "10.7 MHz and 455 kHz"], "correct": 3, "info": "The first mixer gives 10.7 MHz and the second gives 455 kHz. 110.7 MHz is the first local oscillator.", "guide": "s101"}, {"section": "102 – Radio antenna systems", "question": "VHF propagates mainly by:", "options": ["ground wave", "direct wave", "sky wave", "satellite relay"], "correct": 1, "info": "Direct waves. Ground and sky waves matter at lower frequencies; satellites are separate.", "guide": "s102"}, {"section": "102 – Radio antenna systems", "question": "Approximate radio horizon from 100 m:", "options": ["4.1 km", "410 km", "41 km", "100 km"], "correct": 2, "info": "4.1 × 10 = 41 km. The others drop or misplace the square root.", "guide": "s102"}, {"section": "102 – Radio antenna systems", "question": "Minimum field strength for an aircraft is above:", "options": ["75 µV/m", "20 µV/m", "7.5 µV/m", "200 µV/m"], "correct": 0, "info": "75 µV/m airborne; 20 µV/m is the ground figure; the other two are not quoted.", "guide": "s102"}, {"section": "102 – Radio antenna systems", "question": "Gain of an isotropic antenna:", "options": ["2.16 dBi", "1 dBi", "10 dBi", "0 dBi"], "correct": 3, "info": "It is the reference. 2.16 is the dipole.", "guide": "s102"}, {"section": "102 – Radio antenna systems", "question": "A VHF station is suddenly heard 400 km away one summer morning. Likely cause:", "options": ["tropospheric ducting", "cross-coupling", "higher modulation", "squelch setting"], "correct": 0, "info": "Ducting extends range. The others do not change propagation.", "guide": "s102"}, {"section": "102 – Radio antenna systems", "question": "In a link budget, cable loss is:", "options": ["added", "ignored", "subtracted", "multiplied"], "correct": 2, "info": "Losses subtract, gains add.", "guide": "s102"}, {"section": "102 – Radio antenna systems", "question": "SWR tells you about:", "options": ["polarisation", "power reflected by mismatch", "front-to-back ratio", "audio quality"], "correct": 1, "info": "Matching. The others are separate properties.", "guide": "s102"}, {"section": "102 – Radio antenna systems", "question": "117.975–137 MHz is used for:", "options": ["glide path", "primary radar", "VHF voice and data", "NDB"], "correct": 2, "info": "Glide path is around 330 MHz, radar above 1 GHz, NDB in LF/MF.", "guide": "s102"}, {"section": "102 – Radio antenna systems", "question": "Polarisation is defined by the orientation of the:", "options": ["E field", "coax cable", "mast", "receiver"], "correct": 0, "info": "The electric field sets it, not hardware parts such as cable, mast or receiver.", "guide": "s102"}, {"section": "103 – A-G voice switch", "question": "Standard voice sampling rate:", "options": ["3.4 kHz", "6.8 kHz", "8 kHz", "64 kHz"], "correct": 2, "info": "8 kHz is the standard. 6.8 is the theoretical minimum, 3.4 is top voice frequency, 64 confuses bit rate.", "guide": "s103"}, {"section": "103 – A-G voice switch", "question": "Bit rate of one PCM voice channel:", "options": ["64 kbit/s", "8 kbit/s", "32 kbit/s", "2048 kbit/s"], "correct": 0, "info": "8000 × 8. 2048 is the whole E1.", "guide": "s103"}, {"section": "103 – A-G voice switch", "question": "Time slots in an E1 frame:", "options": ["8", "16", "30", "32"], "correct": 3, "info": "32 slots; 30 carry traffic.", "guide": "s103"}, {"section": "103 – A-G voice switch", "question": "Each user having a fixed time slot is:", "options": ["FDM", "TDM", "SDM", "PLL"], "correct": 1, "info": "Time division. FDM splits frequency, SDM space; a PLL is an oscillator loop.", "guide": "s103"}, {"section": "103 – A-G voice switch", "question": "During a busy period every controller can still reach any resource. The switch is:", "options": ["blocking", "analogue", "non-blocking", "half duplex"], "correct": 2, "info": "Blocking would refuse some calls; the other terms do not describe access.", "guide": "s103"}, {"section": "103 – A-G voice switch", "question": "A long analogue line is very noisy at the far end. Why?", "options": ["Amplifiers boost noise with signal", "Sampling too high", "Too many time slots", "Wrong polarisation"], "correct": 0, "info": "Noise is amplified too. The rest do not apply.", "guide": "s103"}, {"section": "103 – A-G voice switch", "question": "Sampling theorem: sample at least:", "options": ["once per cycle", "eight times the lowest frequency", "at the highest frequency", "twice the highest frequency"], "correct": 3, "info": "Anything less loses information.", "guide": "s103"}, {"section": "103 – A-G voice switch", "question": "Reliability in ATS radio is supported by:", "options": ["one very powerful site", "high MTBF and multiple sites", "narrow audio", "wider channels"], "correct": 1, "info": "Redundant sites and dependable kit. The others do not raise reliability.", "guide": "s103"}, {"section": "104 – A-G controller working position", "question": "To transmit on a frequency you must:", "options": ["select Tx only", "select Rx as well as Tx", "enable EVCS", "cross-couple it"], "correct": 1, "info": "Tx requires Rx. Tx alone is not possible; EVCS and coupling are unrelated.", "guide": "s104"}, {"section": "104 – A-G controller working position", "question": "Maximum PTT delay quoted:", "options": ["5 ms", "500 ms", "50 ms", "2 s"], "correct": 2, "info": "Under 50 ms. The others are not the quoted figure.", "guide": "s104"}, {"section": "104 – A-G controller working position", "question": "A frequency shows activity but you hear nothing. Likely mode:", "options": ["silent deselected", "Tx/Rx", "monitor", "cross-coupled"], "correct": 0, "info": "Visual indication only. Monitor and Tx/Rx give audio; coupling does not mute you.", "guide": "s104"}, {"section": "104 – A-G controller working position", "question": "Three receivers hear one aircraft and the VCS picks the clearest. This is:", "options": ["CLIMAX", "talk through", "priority", "best signal selection"], "correct": 3, "info": "Receiver voting. CLIMAX is about transmitting; the others do not choose receivers.", "guide": "s104"}, {"section": "104 – A-G controller working position", "question": "Two aircraft on different frequencies must hear each other. Use:", "options": ["replay", "cross-coupling", "BSS", "silent mode"], "correct": 1, "info": "Retransmission between frequencies. Replay is local; BSS picks a receiver.", "guide": "s104"}, {"section": "104 – A-G controller working position", "question": "CLIMAX carriers are offset to:", "options": ["save power", "add channels", "avoid heterodyne distortion", "encrypt speech"], "correct": 2, "info": "Prevents beat interference. It adds no channels, power saving or security.", "guide": "s104"}, {"section": "104 – A-G controller working position", "question": "The whole VCS fails. The CWP switches to:", "options": ["BVCS", "RCE", "BSS", "PLL"], "correct": 0, "info": "Back-up VCS. RCE controls remote radios; BSS and PLL are not fallbacks.", "guide": "s104"}, {"section": "104 – A-G controller working position", "question": "The interoperability standard for VoIP ATM components is:", "options": ["ED-136", "ED-138", "Annex 10", "ED-137"], "correct": 3, "info": "ED-137. 136 is requirements, 138 network, Annex 10 is ICAO radio rules.", "guide": "s104"}, {"section": "104 – A-G controller working position", "question": "Transmitter activation delay is made up of:", "options": ["PTT delay plus transmitter activation time", "Receiver activation time only", "Network delay only", "PTT delay minus the VCS delay"], "correct": 0, "info": "It runs from the key press until the transmitter is active.", "guide": "s104"}, {"section": "104 – A-G controller working position", "question": "Which adds the aircraft receiver activation time?", "options": ["PTT delay", "Call establishment delay", "Transmitter activation time", "Transmitter activation delay"], "correct": 1, "info": "Call establishment is only complete once the aircraft receiver is active.", "guide": "s104"}, {"section": "105 – A-G radio interfaces", "question": "RCE is inserted to:", "options": ["identify CWPs", "control and monitor remote radios", "record calls", "convert PCM to AM"], "correct": 1, "info": "Controlling and monitoring remote radios. It does not identify CWPs, record or modulate.", "guide": "s105"}, {"section": "105 – A-G radio interfaces", "question": "In a VoIP VCS, interface racks are replaced by:", "options": ["gateways", "circulators", "combiners", "modems only"], "correct": 0, "info": "Gateways bridge IP and radios. The others are RF or modem parts.", "guide": "s105"}, {"section": "105 – A-G radio interfaces", "question": "Phantom signalling:", "options": ["needs a third wire", "uses radio", "makes an extra circuit over existing wires", "is an IP protocol"], "correct": 2, "info": "A virtual circuit from balanced transformers. No third wire, radio or IP.", "guide": "s105"}, {"section": "105 – A-G radio interfaces", "question": "E&M stands for a signalling type that uses:", "options": ["voice tones only", "contact leads E and M", "optical pulses", "SIP messages"], "correct": 1, "info": "Separate contact leads. The others describe other methods.", "guide": "s105"}, {"section": "105 – A-G radio interfaces", "question": "Which protocol sets up a VoIP radio session?", "options": ["RTP", "PCM", "TDM", "SIP"], "correct": 3, "info": "SIP initiates. RTP carries media; PCM and TDM are older encoding and multiplexing.", "guide": "s105"}, {"section": "105 – A-G radio interfaces", "question": "In an RTP stream, PTT is carried in the:", "options": ["IP address", "header extension", "SIP invite only", "antenna feed"], "correct": 1, "info": "RTP header extension. The other places do not carry live PTT state.", "guide": "s105"}, {"section": "105 – A-G radio interfaces", "question": "Receivers have delays of 50, 0 and 85 ms. The VCS dual reception timer should be:", "options": ["over 85 ms", "50 ms", "0 ms", "under 10 ms"], "correct": 0, "info": "It must outlast the slowest receiver. Shorter values would let a late copy through as new.", "guide": "s105"}, {"section": "105 – A-G radio interfaces", "question": "VoIP implementation at Eurocontrol level is set out in:", "options": ["LSSIP", "RCE", "ESSIP", "BVCS"], "correct": 2, "info": "ESSIP is European; LSSIP is local; RCE and BVCS are equipment.", "guide": "s105"}, {"section": "105 – A-G radio interfaces", "question": "What does the ARSU do at a radio site?", "options": ["Selects the telephone line", "Records speech", "Selects the receiver automatically", "Powers the antenna"], "correct": 2, "info": "It is the automatic receiver selection unit. The ATSU does the same job for transmitters.", "guide": "s105"}, {"section": "105 – A-G radio interfaces", "question": "Which document covers VoIP implementation at European level?", "options": ["LSSIP", "Q.931", "E.180", "ESSIP"], "correct": 3, "info": "ESSIP is the European plan and LSSIP the local one. Q.931 and E.180 are ITU recommendations for signalling and tones.", "guide": "s105"}, {"section": "106 – G-G interfaces", "question": "ATS-QSIG runs over:", "options": ["2 Mbit/s 2 wire", "analogue 2 wire", "64 kbit/s digital 4 wire", "VHF radio"], "correct": 2, "info": "64 kbit/s, 4 wire. The others describe E1, analogue or radio.", "guide": "s106"}, {"section": "106 – G-G interfaces", "question": "How many independent calls can one QSIG 4-wire link carry?", "options": ["1", "3", "13", "30"], "correct": 1, "info": "Three. 13 is the R2 digit count, 30 is PRI.", "guide": "s106"}, {"section": "106 – G-G interfaces", "question": "A fixed “ring in, ring out” copper line between two positions is:", "options": ["LB", "SIP", "E1", "PRI"], "correct": 0, "info": "Local battery. The others are digital or IP.", "guide": "s106"}, {"section": "106 – G-G interfaces", "question": "ISDN BRI provides:", "options": ["30 voice channels", "1 voice channel", "6 voice channels", "2 voice channels plus D"], "correct": 3, "info": "BRI is 2B+D. 30 voice channels is PRI.", "guide": "s106"}, {"section": "106 – G-G interfaces", "question": "You measure level on a working line and it drops when you connect. You should have:", "options": ["terminated", "set bridge mode", "raised the codec rate", "used Wireshark"], "correct": 1, "info": "Bridge is high resistance. Terminating loads the line further.", "guide": "s106"}, {"section": "106 – G-G interfaces", "question": "Codec used for QSIG interworking end to end:", "options": ["G.703", "G.114", "G.728", "G.921"], "correct": 2, "info": "G.728. G.703 is an electrical interface; G.114 is delay; G.921 is not the codec.", "guide": "s106"}, {"section": "106 – G-G interfaces", "question": "MFC means signalling is:", "options": ["each signal acknowledged, using tone pairs", "optical", "sent once with no reply", "IP based"], "correct": 0, "info": "Compelled means acknowledged. The others are not MFC.", "guide": "s106"}, {"section": "106 – G-G interfaces", "question": "Best first tool for a SIP call fault:", "options": ["wattmeter", "frequency counter", "600 Ω load", "Wireshark and SIP server logs"], "correct": 3, "info": "Capture and logs. The other items are RF or line tools.", "guide": "s106"}, {"section": "106 – G-G interfaces", "question": "Which pair of interfaces does not carry instantaneous access calls?", "options": ["ATS-R2 and ATS-No5", "ATS-QSIG and SIP", "SIP and SIP over IP", "ATS-QSIG and E1"], "correct": 0, "info": "The slide shows R2 and No5 for direct and indirect access only. QSIG and SIP also carry instantaneous access.", "guide": "s106"}, {"section": "106 – G-G interfaces", "question": "Which of these is a digital circuit network signalling type?", "options": ["ATS-R2", "ATS-QSIG", "ATS-No5", "LB"], "correct": 1, "info": "The other three are analogue.", "guide": "s106"}, {"section": "107 – G-G protocols", "question": "The three layers ATSEPs mainly maintain:", "options": ["session, presentation, application", "physical, data link, network", "transport, session, application", "physical, session, presentation"], "correct": 1, "info": "The lower three. The others include upper layers.", "guide": "s107"}, {"section": "107 – G-G protocols", "question": "ATS-R2 line signal frequency:", "options": ["2400 Hz", "2600 Hz", "1700 Hz", "2280 Hz"], "correct": 3, "info": "2280. 2400 and 2600 are No5; 1700 is a No5 register tone.", "guide": "s107"}, {"section": "107 – G-G protocols", "question": "In ATS-R2 the 7th digit is the:", "options": ["priority level", "destination", "codec", "line bit"], "correct": 0, "info": "6 destination, then priority, then 6 source.", "guide": "s107"}, {"section": "107 – G-G protocols", "question": "Two VCSs seize an R2 line at once. What resolves it?", "options": ["Random delay", "SIP proxy", "B side’s longer seizure tone", "Both drop for ever"], "correct": 2, "info": "Unequal tone length settles it. The others are not the method.", "guide": "s107"}, {"section": "107 – G-G protocols", "question": "QSIG is based on:", "options": ["H.323", "Q.931", "RFC 3550", "G.711"], "correct": 1, "info": "Q.931. H.323 is another VoIP suite; RFC 3550 is RTP; G.711 is a codec.", "guide": "s107"}, {"section": "107 – G-G protocols", "question": "In SIP, capabilities and codec are negotiated by:", "options": ["SDP", "TCP", "DTMF", "LAPD"], "correct": 0, "info": "Session description protocol. The others do not negotiate media.", "guide": "s107"}, {"section": "107 – G-G protocols", "question": "A capture shows packets arriving out of order. Likely reason:", "options": ["wrong polarisation", "pulse dialling", "squelch open", "packets taking different routes"], "correct": 3, "info": "Packet switching. The others are unrelated.", "guide": "s107"}, {"section": "107 – G-G protocols", "question": "Wireshark:", "options": ["injects test calls", "repairs lines", "passively captures and analyses", "blocks intruders"], "correct": 2, "info": "Observation only.", "guide": "s107"}, {"section": "107 – G-G protocols", "question": "Seize, clear, block and answer are:", "options": ["register digits", "line signals", "user tones", "codecs"], "correct": 1, "info": "Supervisory functions. Register signals carry digits.", "guide": "s107"}, {"section": "107 – G-G protocols", "question": "A decoded ISDN link access protocol uses:", "options": ["Q.921", "Q.400", "ED-138", "Annex 14"], "correct": 0, "info": "Q.921 is the ISDN data link; Q.400 series is R2.", "guide": "s107"}, {"section": "107 – G-G protocols", "question": "Which frequency is shown for out-of-band signalling?", "options": ["2280 Hz", "2600 Hz", "3825 Hz", "425 Hz"], "correct": 2, "info": "3825 Hz sits above the voice band. 2280 and 2600 Hz are inside it, and 425 Hz is a tone the user hears.", "guide": "s107"}, {"section": "107 – G-G protocols", "question": "What ringing signal does LB 2 wire use?", "options": ["425 Hz", "2400 Hz", "50 Hz at 230 V", "25 Hz at 60 Vrms"], "correct": 3, "info": "The slide shows 25 Hz, 60 Vrms AC signalling.", "guide": "s107"}, {"section": "107 – G-G protocols", "question": "ATS-QSIG alerting on a direct point-to-point route should be faster than:", "options": ["1 second", "0.1 seconds", "5 seconds", "15 seconds"], "correct": 0, "info": "Under 1 s direct, and under 1.5 s through one transit VCS. 15 s is the indirect access call target.", "guide": "s107"}, {"section": "107 – G-G protocols", "question": "In a SIP call, what confirms receipt of the 200 OK to an INVITE?", "options": ["BYE", "ACK", "180 Ringing", "100 Trying"], "correct": 1, "info": "ACK completes the set-up. BYE ends the call and the others come before the answer.", "guide": "s107"}, {"section": "107 – G-G protocols", "question": "Which R2 line signal lasts longest?", "options": ["Seizure", "Clear-forward", "Blocking", "Answer digit"], "correct": 2, "info": "Blocking is 2600 ms on side A, far longer than seizure or clear-forward.", "guide": "s107"}, {"section": "108 – G-G switch", "question": "Which needs a dedicated channel before talking?", "options": ["Packet", "Message", "Circuit", "Radio relay"], "correct": 2, "info": "Circuit switching. Packet and message forward hop by hop.", "guide": "s108"}, {"section": "108 – G-G switch", "question": "Quantisation noise comes from:", "options": ["rounding to limited levels", "long cables", "antenna mismatch", "too high a sample rate"], "correct": 0, "info": "Finite levels. The rest are not conversion errors.", "guide": "s108"}, {"section": "108 – G-G switch", "question": "Data in PCM30 travels in slot:", "options": ["0", "15", "31", "16"], "correct": 3, "info": "TS16. 0 is sync; 15 and 31 carry voice.", "guide": "s108"}, {"section": "108 – G-G switch", "question": "Why filter before sampling?", "options": ["To amplify", "To prevent aliasing", "To add PTT", "To encrypt"], "correct": 1, "info": "Nyquist. Filtering does not amplify, key or encrypt.", "guide": "s108"}, {"section": "108 – G-G switch", "question": "The TMCS fails in operation. Effect on calls:", "options": ["all stop", "only radio stops", "calls continue", "VCS reboots"], "correct": 2, "info": "TMCS is not required for operation.", "guide": "s108"}, {"section": "108 – G-G switch", "question": "Architecture typical for a small tower:", "options": ["LAN", "Star", "Ring of E1s", "Mesh radio"], "correct": 0, "info": "LAN. Star serves large units; the others are not listed.", "guide": "s108"}, {"section": "108 – G-G switch", "question": "Which SIP server keeps user location?", "options": ["Proxy", "Redirect", "Gateway", "Registrar"], "correct": 3, "info": "Registrar. Proxy helps setup; redirect forwards.", "guide": "s108"}, {"section": "108 – G-G switch", "question": "A drawback of centralised SIP:", "options": ["no routing control", "single point of failure", "cannot redirect", "no media control"], "correct": 1, "info": "Centralising creates it. The others are its strengths.", "guide": "s108"}, {"section": "108 – G-G switch", "question": "What is the correct order for analogue to digital conversion?", "options": ["Low-pass filter, sampling, quantisation, coding", "Sampling, coding, low-pass filter, quantisation", "Coding, sampling, quantisation, low-pass filter", "Quantisation, low-pass filter, coding, sampling"], "correct": 0, "info": "Filter first to limit the bandwidth, then sample, round to levels and code.", "guide": "s108"}, {"section": "108 – G-G switch", "question": "Which of these is a line code shown in the deck?", "options": ["QSIG", "Manchester", "SINAD", "CLIMAX"], "correct": 1, "info": "Manchester is a way of representing bits on a line. The others are not.", "guide": "s108"}, {"section": "109 – G-G controller working position", "question": "IA calls must connect within:", "options": ["2 s", "15 s", "1 s", "100 ms"], "correct": 2, "info": "1 s. 2 is DA, 15 is IDA.", "guide": "s109"}, {"section": "109 – G-G controller working position", "question": "DA calls must be alerted within:", "options": ["2 s", "1 s", "5 s", "15 s"], "correct": 0, "info": "2 s. The others belong elsewhere or are not quoted.", "guide": "s109"}, {"section": "109 – G-G controller working position", "question": "A controller dials a full number on the keypad. This is:", "options": ["IA", "IDA", "DA", "ring group"], "correct": 1, "info": "Indirect access. IA and DA are preset keys.", "guide": "s109"}, {"section": "109 – G-G controller working position", "question": "Which call is answered automatically?", "options": ["DA", "IDA", "Forwarded", "IA"], "correct": 3, "info": "IA. DA must be accepted by key.", "guide": "s109"}, {"section": "109 – G-G controller working position", "question": "A priority call uses:", "options": ["transfer and hold", "forwarding and pickup", "intrusion and priority interrupt", "conference and playback"], "correct": 2, "info": "The two standardised services. The others are conveniences.", "guide": "s109"}, {"section": "109 – G-G controller working position", "question": "An unanswered call moves to the next position in a group. This is:", "options": ["group hunting", "ring group", "intrusion", "position monitoring"], "correct": 0, "info": "Hunting tries one at a time; ring group alerts all.", "guide": "s109"}, {"section": "109 – G-G controller working position", "question": "A talks to B, then connects B to C and drops out. This is:", "options": ["conference", "indirect transfer", "diversion", "monitoring"], "correct": 1, "info": "A leaves B and C talking. In a conference, A would stay in.", "guide": "s109"}, {"section": "109 – G-G controller working position", "question": "Which tones are mandatory for DA?", "options": ["Dial tone", "Ringing only", "None", "Busy and number unobtainable"], "correct": 3, "info": "There is no dial tone, and ringing depends on agreement.", "guide": "s109"}, {"section": "109 – G-G controller working position", "question": "Which tone is 425 Hz, 1 s on and 4 s off?", "options": ["Dial", "Ringing", "Terminal busy", "Congestion"], "correct": 1, "info": "That is ringing. Dial is continuous and busy is 0.5 s on and off.", "guide": "s109"}, {"section": "109 – G-G controller working position", "question": "What is the dial tone?", "options": ["1000 Hz continuous", "425 Hz, 0.5 s on and off", "425 Hz continuous", "2280 Hz continuous"], "correct": 2, "info": "425 Hz without breaks.", "guide": "s109"}, {"section": "109 – G-G controller working position", "question": "All inter-VCS links to the called party are occupied. Which tone do you hear?", "options": ["Terminal busy", "Number unobtainable", "Intrusion warning", "Congestion"], "correct": 3, "info": "Congestion alternates 425 and 1000 Hz. Busy means the user’s own voice paths are occupied.", "guide": "s109"}, {"section": "109 – G-G controller working position", "question": "Which frequency is used for the number unobtainable tone?", "options": ["1000 Hz", "425 Hz", "3825 Hz", "2400 Hz"], "correct": 0, "info": "1000 Hz, 0.5 s on and off.", "guide": "s109"}, {"section": "109 – G-G controller working position", "question": "How long can the interrupt warning repeat before forced disconnection?", "options": ["Up to 1 s", "Up to 15 s", "Up to 30 s", "Up to 5 minutes"], "correct": 1, "info": "The table gives up to 15 s.", "guide": "s109"}, {"section": "110 – Communication chain", "question": "Which three parameters does deck 110 say must be improved to ensure continuity of service and communication chain integrity?", "options": ["Availability, redundancy, maintainability", "Feasibility, reactivity, stability", "Coverage, quality, price", "Gain, selectivity, fidelity"], "correct": 0, "info": "These are the three listed on the continuity of service slide.", "guide": "s110"}, {"section": "110 – Communication chain", "question": "Five nines availability allows roughly how much downtime a year?", "options": ["5 seconds", "5 minutes 15 seconds", "52 minutes", "5 hours"], "correct": 1, "info": "99.999% leaves 0.001% of a year, about 5 minutes 15 seconds.", "guide": "s110"}, {"section": "110 – Communication chain", "question": "Does that downtime allowance include scheduled maintenance?", "options": ["No, only failures", "Only maintenance done at night", "Yes, scheduled and unscheduled", "Only if the team leader agrees"], "correct": 2, "info": "The figure only asks whether the channel is usable, so all downtime counts.", "guide": "s110"}, {"section": "110 – Communication chain", "question": "Before replacing a component in a communication chain, what is mandatory?", "options": ["Switch off both A and B systems", "Wait for a failure", "Replace the recorder too", "Inform all ATC units that could be affected"], "correct": 3, "info": "They need to assess possible hazards. The work must also be done by competent personnel.", "guide": "s110"}, {"section": "110 – Communication chain", "question": "A connector has a bent pin. What do you do?", "options": ["Do not mate it; report it to the team leader", "Straighten it and carry on", "Mate it gently", "Swap the cable ends and try again"], "correct": 0, "info": "No attempt may be made to connect a damaged connector.", "guide": "s110"}, {"section": "110 – Communication chain", "question": "Which parts are replaced on a schedule rather than on failure?", "options": ["Antennas and masts", "Batteries and cooling fans", "Cabinets and racks", "Cables and connectors"], "correct": 1, "info": "They have a fixed service life.", "guide": "s110"}, {"section": "110 – Communication chain", "question": "What alerts maintainers to a problem before it causes a loss of service?", "options": ["CLIMAX", "BSS", "Built-in test (BIT)", "VOGAD"], "correct": 2, "info": "Continuous BIT routines monitor the equipment.", "guide": "s110"}, {"section": "110 – Communication chain", "question": "You must handle a board outside its cabinet and there is no bonding point. What must you wear?", "options": ["Woollen gloves", "A plastic apron", "A hard hat only", "ESD shoes, on a suitably conductive floor"], "correct": 3, "info": "ESD shoes are required, with proper floor conductivity.", "guide": "s110"}, {"section": "110 – Communication chain", "question": "Which action is correct when handling an unmarked circuit board?", "options": ["Treat it as ESD sensitive", "Treat it as safe to touch", "Stack it on the other boards", "Carry it in an ordinary plastic bag"], "correct": 0, "info": "Always assume an item is sensitive, never stack assemblies and use proper packaging.", "guide": "s110"}, {"section": "110 – Communication chain", "question": "Which item is exempt from ESD packaging rules?", "options": ["A sub-board", "A product inside a closed conducting case", "Position electronics", "A CMOS chip"], "correct": 1, "info": "Closed conducting cases, mechanical parts and cables are exempt.", "guide": "s110"}, {"section": "119 – Transmission path: lines", "question": "Which is a secondary line parameter?", "options": ["R’", "C’", "Z0", "G’"], "correct": 2, "info": "Derived from the primary four, which are the other options.", "guide": "s119"}, {"section": "119 – Transmission path: lines", "question": "A line terminated in Z0 has:", "options": ["no reflected power", "infinite VSWR", "no attenuation at all", "no capacitance"], "correct": 0, "info": "Matched. VSWR is near 1; losses and capacitance remain.", "guide": "s119"}, {"section": "119 – Transmission path: lines", "question": "As frequency rises, line attenuation:", "options": ["falls", "stays fixed", "becomes zero", "rises"], "correct": 3, "info": "Low-pass behaviour.", "guide": "s119"}, {"section": "119 – Transmission path: lines", "question": "S21 is a:", "options": ["reflection coefficient", "transmission coefficient", "noise figure", "resistance"], "correct": 1, "info": "S11/S22 reflect. It is not noise or resistance.", "guide": "s119"}, {"section": "119 – Transmission path: lines", "question": "You need a 60 km high-capacity link with lightning risk. Choose:", "options": ["Cat 6", "multimode fibre", "single-mode fibre", "Cat 1"], "correct": 2, "info": "Long range, immune to lightning. Copper is short and exposed; multimode is under 2 km.", "guide": "s119"}, {"section": "119 – Transmission path: lines", "question": "BPSK at 64 kbit/s runs at:", "options": ["64 kbaud", "32 kbaud", "128 kbaud", "8 kbaud"], "correct": 0, "info": "One bit per symbol.", "guide": "s119"}, {"section": "119 – Transmission path: lines", "question": "Quantisation noise results from:", "options": ["long fibre", "mismatched load", "rain", "rounding to fixed levels"], "correct": 3, "info": "Conversion rounding. The others are line or weather effects.", "guide": "s119"}, {"section": "119 – Transmission path: lines", "question": "Why does VoIP use UDP?", "options": ["Guaranteed delivery", "Lower delay", "Encryption", "Lower baud"], "correct": 1, "info": "No acknowledgements, less waiting. It guarantees and encrypts nothing.", "guide": "s119"}, {"section": "119 – Transmission path: lines", "question": "Which tolerates the fewest errors?", "options": ["Telex", "E-mail", "Data", "Fax"], "correct": 2, "info": "10⁻⁷ to 10⁻⁸.", "guide": "s119"}, {"section": "119 – Transmission path: lines", "question": "Accurate reproduction of a digitised analogue signal depends chiefly on (deck quiz):", "options": ["number of bits used to encode", "line type", "line bandwidth", "connector colour"], "correct": 0, "info": "More bits, finer levels. Sampling rate also matters in practice, but it is not among the options.", "guide": "s119"}, {"section": "119 – Transmission path: lines", "question": "Where on a Smith chart is a perfectly matched load?", "options": ["At z = 0", "At z = ∞", "At the centre, z = 1", "On the outer circle"], "correct": 2, "info": "Matched means no reflection, which is the centre. The outer circle is total reflection.", "guide": "s119"}, {"section": "120 – Transmission path: specific links", "question": "Essential for a microwave link:", "options": ["ionosphere", "line of sight", "buried cable", "HF band"], "correct": 1, "info": "LOS. Microwave does not use the ionosphere, cable or HF.", "guide": "s120"}, {"section": "120 – Transmission path: specific links", "question": "Which Fresnel zone should be clear?", "options": ["Fifth", "Second", "None", "First"], "correct": 3, "info": "The first carries the most significant reflections.", "guide": "s120"}, {"section": "120 – Transmission path: specific links", "question": "An 18 GHz link drops during a downpour. Cause:", "options": ["rain fade", "squelch", "cross-coupling", "aliasing"], "correct": 0, "info": "Water absorbs and scatters. The others are unrelated.", "guide": "s120"}, {"section": "120 – Transmission path: specific links", "question": "Iridium has:", "options": ["3 geostationary satellites", "24 satellites", "66 polar-orbit satellites", "1 satellite"], "correct": 2, "info": "66, polar.", "guide": "s120"}, {"section": "120 – Transmission path: specific links", "question": "Which cannot cover the poles?", "options": ["Iridium", "geosynchronous", "polar orbit", "HF radio"], "correct": 1, "info": "They sit over the equator and cannot see high latitudes. Polar orbits can.", "guide": "s120"}, {"section": "120 – Transmission path: specific links", "question": "COSPAS-SARSAT listens for beacons at:", "options": ["121.5 MHz only", "1.6 GHz", "243 MHz", "406 MHz"], "correct": 3, "info": "406 MHz only.", "guide": "s120"}, {"section": "120 – Transmission path: specific links", "question": "Typical VSAT delay:", "options": ["500 ms", "5 ms", "50 ms", "5 s"], "correct": 0, "info": "Long path to geostationary orbit and back.", "guide": "s120"}, {"section": "120 – Transmission path: specific links", "question": "A downlink runs:", "options": ["ground to satellite", "satellite to ground", "tower to tower", "aircraft to tower"], "correct": 1, "info": "Down from space. Ground to satellite is the uplink; the others are not satellite links.", "guide": "s120"}, {"section": "121 – Recorders", "question": "Minimum EU retention for recordings:", "options": ["7 days", "45 days", "90 days", "30 days"], "correct": 3, "info": "30 days. The others are not the minimum.", "guide": "s121"}, {"section": "121 – Recorders", "question": "Ambient recordings must hold at least the last:", "options": ["30 days", "24 hours", "1 hour", "7 days"], "correct": 1, "info": "24 hours. 30 days applies to the other recordings.", "guide": "s121"}, {"section": "121 – Recorders", "question": "Which annex sets telecommunication log rules?", "options": ["10", "13", "6", "14"], "correct": 0, "info": "13 is investigation, 6 flight recorders, 14 aerodromes.", "guide": "s121"}, {"section": "121 – Recorders", "question": "Which recording is closest to what the ATCO saw?", "options": ["AVR", "radar data only", "ATG", "flight strips"], "correct": 2, "info": "Screen capture. The others show only part of the picture.", "guide": "s121"}, {"section": "121 – Recorders", "question": "An incident happened 20 days ago and is under investigation. The recording:", "options": ["may be erased at day 30", "is kept until no longer required", "is kept 24 hours", "goes to the pilot"], "correct": 1, "info": "Pertinent records are retained longer.", "guide": "s121"}, {"section": "121 – Recorders", "question": "An administrator wants to know who replayed a file. Check the:", "options": ["VOX threshold", "codec", "RAID level", "audit log"], "correct": 3, "info": "Access is logged. The others do not record users.", "guide": "s121"}, {"section": "121 – Recorders", "question": "A voice recording is used for training. You should:", "options": ["scramble voices", "increase volume", "delete time stamps", "use AVR only"], "correct": 0, "info": "Protects identities. The others do not.", "guide": "s121"}, {"section": "121 – Recorders", "question": "RAID mainly provides:", "options": ["encryption", "time sync", "disk fault tolerance", "voice activation"], "correct": 2, "info": "Redundant disks. It does not encrypt, sync or trigger.", "guide": "s121"}, {"section": "121 – Recorders", "question": "Why check recorder logs when nothing seems wrong?", "options": ["Controllers replay hourly", "A silent fault could lose months of data", "Logs expire in 24 hours", "VOX needs resetting"], "correct": 1, "info": "Recorders are passive; faults hide. The others are untrue.", "guide": "s121"}, {"section": "Block diagrams", "question": "Low-level AM transmitter: which block sits between the carrier oscillator and the amplitude modulator?", "options": ["Matching unit", "Buffer amplifier", "Band-pass filter", "Demodulator"], "correct": 1, "info": "The buffer isolates the oscillator so later stages do not pull its frequency. The filter and matching unit come at the output end; a transmitter has no demodulator.", "guide": "s14", "fig": "<svg class=\"dia\" viewBox=\"0 0 360 528\" role=\"img\" aria-label=\"Low-level AM transmitter block diagram\"><path d=\"M272,50.0 L272,68.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,68.0 L268.0,61.0 L276.0,61.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,108.0 L272,126.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,126.0 L268.0,119.0 L276.0,119.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,166.0 L272,184.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,184.0 L268.0,177.0 L276.0,177.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,224.0 L272,242.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,242.0 L268.0,235.0 L276.0,235.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,282.0 L272,300.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,300.0 L268.0,293.0 L276.0,293.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,340.0 L272,358.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,358.0 L268.0,351.0 L276.0,351.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,398.0 L272,416.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,416.0 L268.0,409.0 L276.0,409.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,456.0 L272,474.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,474.0 L268.0,467.0 L276.0,467.0 Z\" fill=\"var(--muted)\"/><path d=\"M84,108.0 L84,126.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M84.0,126.0 L80.0,119.0 L88.0,119.0 Z\" fill=\"var(--muted)\"/><path d=\"M84,166.0 L84,184.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M84.0,184.0 L80.0,177.0 L88.0,177.0 Z\" fill=\"var(--muted)\"/><path d=\"M162.0,204 L194.0,204\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M194.0,204.0 L187.0,200.0 L187.0,208.0 Z\" fill=\"var(--muted)\"/><rect x=\"194.0\" y=\"10.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"34.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Crystal<\/text><rect x=\"194.0\" y=\"68.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"92.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Carrier oscillator<\/text><rect x=\"194.0\" y=\"126.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--accent)\" stroke-width=\"3\"/><text x=\"272\" y=\"150.0\" text-anchor=\"middle\" font-size=\"20\" font-weight=\"700\" fill=\"var(--text)\">?<\/text><rect x=\"194.0\" y=\"184.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"201.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Amplitude<\/text><text x=\"272\" y=\"215.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">modulator<\/text><rect x=\"194.0\" y=\"242.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"266.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Driver<\/text><rect x=\"194.0\" y=\"300.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"317.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Final power<\/text><text x=\"272\" y=\"331.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">amplifier<\/text><rect x=\"194.0\" y=\"358.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"382.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Band-pass filter<\/text><rect x=\"194.0\" y=\"416.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"440.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Matching unit<\/text><rect x=\"194.0\" y=\"474.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"498.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Antenna<\/text><rect x=\"6.0\" y=\"68.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"84\" y=\"92.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Microphone<\/text><rect x=\"6.0\" y=\"126.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"84\" y=\"150.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Audio amplifier<\/text><rect x=\"6.0\" y=\"184.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"84\" y=\"208.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Speech processing<\/text><\/svg>"}, {"section": "Block diagrams", "question": "Low-level AM transmitter: what is the last block before the antenna?", "options": ["Matching unit", "Driver", "Speech processing", "Crystal"], "correct": 0, "info": "The matching unit matches the transmitter to the antenna impedance. The driver feeds the power amplifier, speech processing is in the audio path and the crystal is at the very start.", "guide": "s14", "fig": "<svg class=\"dia\" viewBox=\"0 0 360 528\" role=\"img\" aria-label=\"Low-level AM transmitter block diagram\"><path d=\"M272,50.0 L272,68.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,68.0 L268.0,61.0 L276.0,61.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,108.0 L272,126.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,126.0 L268.0,119.0 L276.0,119.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,166.0 L272,184.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,184.0 L268.0,177.0 L276.0,177.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,224.0 L272,242.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,242.0 L268.0,235.0 L276.0,235.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,282.0 L272,300.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,300.0 L268.0,293.0 L276.0,293.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,340.0 L272,358.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,358.0 L268.0,351.0 L276.0,351.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,398.0 L272,416.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,416.0 L268.0,409.0 L276.0,409.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,456.0 L272,474.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,474.0 L268.0,467.0 L276.0,467.0 Z\" fill=\"var(--muted)\"/><path d=\"M84,108.0 L84,126.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M84.0,126.0 L80.0,119.0 L88.0,119.0 Z\" fill=\"var(--muted)\"/><path d=\"M84,166.0 L84,184.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M84.0,184.0 L80.0,177.0 L88.0,177.0 Z\" fill=\"var(--muted)\"/><path d=\"M162.0,204 L194.0,204\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M194.0,204.0 L187.0,200.0 L187.0,208.0 Z\" fill=\"var(--muted)\"/><rect x=\"194.0\" y=\"10.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"34.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Crystal<\/text><rect x=\"194.0\" y=\"68.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"92.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Carrier oscillator<\/text><rect x=\"194.0\" y=\"126.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"150.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Buffer amplifier<\/text><rect x=\"194.0\" y=\"184.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"201.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Amplitude<\/text><text x=\"272\" y=\"215.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">modulator<\/text><rect x=\"194.0\" y=\"242.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"266.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Driver<\/text><rect x=\"194.0\" y=\"300.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"317.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Final power<\/text><text x=\"272\" y=\"331.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">amplifier<\/text><rect x=\"194.0\" y=\"358.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"382.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Band-pass filter<\/text><rect x=\"194.0\" y=\"416.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--accent)\" stroke-width=\"3\"/><text x=\"272\" y=\"440.0\" text-anchor=\"middle\" font-size=\"20\" font-weight=\"700\" fill=\"var(--text)\">?<\/text><rect x=\"194.0\" y=\"474.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"498.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Antenna<\/text><rect x=\"6.0\" y=\"68.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"84\" y=\"92.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Microphone<\/text><rect x=\"6.0\" y=\"126.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"84\" y=\"150.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Audio amplifier<\/text><rect x=\"6.0\" y=\"184.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"84\" y=\"208.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Speech processing<\/text><\/svg>"}, {"section": "Block diagrams", "question": "Low-level AM transmitter: which block feeds the modulator from the audio side?", "options": ["Final power amplifier", "Band-pass filter", "Speech processing", "Buffer amplifier"], "correct": 2, "info": "Microphone, audio amplifier, speech processing, then modulator. The others are all in the radio frequency path.", "guide": "s14", "fig": "<svg class=\"dia\" viewBox=\"0 0 360 528\" role=\"img\" aria-label=\"Low-level AM transmitter block diagram\"><path d=\"M272,50.0 L272,68.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,68.0 L268.0,61.0 L276.0,61.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,108.0 L272,126.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,126.0 L268.0,119.0 L276.0,119.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,166.0 L272,184.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,184.0 L268.0,177.0 L276.0,177.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,224.0 L272,242.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,242.0 L268.0,235.0 L276.0,235.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,282.0 L272,300.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,300.0 L268.0,293.0 L276.0,293.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,340.0 L272,358.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,358.0 L268.0,351.0 L276.0,351.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,398.0 L272,416.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,416.0 L268.0,409.0 L276.0,409.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,456.0 L272,474.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,474.0 L268.0,467.0 L276.0,467.0 Z\" fill=\"var(--muted)\"/><path d=\"M84,108.0 L84,126.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M84.0,126.0 L80.0,119.0 L88.0,119.0 Z\" fill=\"var(--muted)\"/><path d=\"M84,166.0 L84,184.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M84.0,184.0 L80.0,177.0 L88.0,177.0 Z\" fill=\"var(--muted)\"/><path d=\"M162.0,204 L194.0,204\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M194.0,204.0 L187.0,200.0 L187.0,208.0 Z\" fill=\"var(--muted)\"/><rect x=\"194.0\" y=\"10.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"34.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Crystal<\/text><rect x=\"194.0\" y=\"68.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"92.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Carrier oscillator<\/text><rect x=\"194.0\" y=\"126.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"150.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Buffer amplifier<\/text><rect x=\"194.0\" y=\"184.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"201.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Amplitude<\/text><text x=\"272\" y=\"215.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">modulator<\/text><rect x=\"194.0\" y=\"242.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"266.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Driver<\/text><rect x=\"194.0\" y=\"300.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"317.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Final power<\/text><text x=\"272\" y=\"331.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">amplifier<\/text><rect x=\"194.0\" y=\"358.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"382.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Band-pass filter<\/text><rect x=\"194.0\" y=\"416.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"440.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Matching unit<\/text><rect x=\"194.0\" y=\"474.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"498.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Antenna<\/text><rect x=\"6.0\" y=\"68.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"84\" y=\"92.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Microphone<\/text><rect x=\"6.0\" y=\"126.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"84\" y=\"150.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Audio amplifier<\/text><rect x=\"6.0\" y=\"184.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--accent)\" stroke-width=\"3\"/><text x=\"84\" y=\"208.0\" text-anchor=\"middle\" font-size=\"20\" font-weight=\"700\" fill=\"var(--text)\">?<\/text><\/svg>"}, {"section": "Block diagrams", "question": "High-level AM transmitter: at which stage is the audio added to the carrier?", "options": ["Carrier oscillator", "Buffer amplifier", "Antenna", "Final power amplifier"], "correct": 3, "info": "High level means modulating at the final power stage. In a low-level design it happens before the amplification. The oscillator and buffer only handle the plain carrier.", "guide": "s14", "fig": "<svg class=\"dia\" viewBox=\"0 0 360 470\" role=\"img\" aria-label=\"High-level AM transmitter block diagram\"><path d=\"M272,50.0 L272,68.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,68.0 L268.0,61.0 L276.0,61.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,108.0 L272,126.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,126.0 L268.0,119.0 L276.0,119.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,166.0 L272,184.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,184.0 L268.0,177.0 L276.0,177.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,224.0 L272,242.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,242.0 L268.0,235.0 L276.0,235.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,282.0 L272,300.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,300.0 L268.0,293.0 L276.0,293.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,340.0 L272,358.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,358.0 L268.0,351.0 L276.0,351.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,398.0 L272,416.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,416.0 L268.0,409.0 L276.0,409.0 Z\" fill=\"var(--muted)\"/><path d=\"M84,50.0 L84,68.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M84.0,68.0 L80.0,61.0 L88.0,61.0 Z\" fill=\"var(--muted)\"/><path d=\"M84,108.0 L84,126.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M84.0,126.0 L80.0,119.0 L88.0,119.0 Z\" fill=\"var(--muted)\"/><path d=\"M84,166.0 L84,184.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M84.0,184.0 L80.0,177.0 L88.0,177.0 Z\" fill=\"var(--muted)\"/><path d=\"M84,224.0 L84,242.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M84.0,242.0 L80.0,235.0 L88.0,235.0 Z\" fill=\"var(--muted)\"/><path d=\"M162.0,262 L194.0,262\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M194.0,262.0 L187.0,258.0 L187.0,266.0 Z\" fill=\"var(--muted)\"/><rect x=\"194.0\" y=\"10.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"34.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Crystal<\/text><rect x=\"194.0\" y=\"68.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"92.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Carrier oscillator<\/text><rect x=\"194.0\" y=\"126.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"150.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Buffer amplifier<\/text><rect x=\"194.0\" y=\"184.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"208.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Driver<\/text><rect x=\"194.0\" y=\"242.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--accent)\" stroke-width=\"3\"/><text x=\"272\" y=\"266.0\" text-anchor=\"middle\" font-size=\"20\" font-weight=\"700\" fill=\"var(--text)\">?<\/text><rect x=\"194.0\" y=\"300.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"324.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Band-pass filter<\/text><rect x=\"194.0\" y=\"358.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"382.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Matching unit<\/text><rect x=\"194.0\" y=\"416.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"440.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Antenna<\/text><rect x=\"6.0\" y=\"10.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"84\" y=\"34.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Microphone<\/text><rect x=\"6.0\" y=\"68.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"84\" y=\"92.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Audio amplifier<\/text><rect x=\"6.0\" y=\"126.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"84\" y=\"150.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Speech processing<\/text><rect x=\"6.0\" y=\"184.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"84\" y=\"208.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Driver<\/text><rect x=\"6.0\" y=\"242.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"84\" y=\"259.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Modulation<\/text><text x=\"84\" y=\"273.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">amplifier<\/text><\/svg>"}, {"section": "Block diagrams", "question": "High-level AM transmitter: which block drives the final amplifier from the audio side?", "options": ["Band-pass filter", "Modulation amplifier", "Matching unit", "Buffer amplifier"], "correct": 1, "info": "High-level modulation needs a powerful audio stage, the modulation amplifier. The other three are radio frequency blocks.", "guide": "s14", "fig": "<svg class=\"dia\" viewBox=\"0 0 360 470\" role=\"img\" aria-label=\"High-level AM transmitter block diagram\"><path d=\"M272,50.0 L272,68.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,68.0 L268.0,61.0 L276.0,61.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,108.0 L272,126.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,126.0 L268.0,119.0 L276.0,119.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,166.0 L272,184.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,184.0 L268.0,177.0 L276.0,177.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,224.0 L272,242.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,242.0 L268.0,235.0 L276.0,235.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,282.0 L272,300.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,300.0 L268.0,293.0 L276.0,293.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,340.0 L272,358.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,358.0 L268.0,351.0 L276.0,351.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,398.0 L272,416.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,416.0 L268.0,409.0 L276.0,409.0 Z\" fill=\"var(--muted)\"/><path d=\"M84,50.0 L84,68.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M84.0,68.0 L80.0,61.0 L88.0,61.0 Z\" fill=\"var(--muted)\"/><path d=\"M84,108.0 L84,126.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M84.0,126.0 L80.0,119.0 L88.0,119.0 Z\" fill=\"var(--muted)\"/><path d=\"M84,166.0 L84,184.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M84.0,184.0 L80.0,177.0 L88.0,177.0 Z\" fill=\"var(--muted)\"/><path d=\"M84,224.0 L84,242.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M84.0,242.0 L80.0,235.0 L88.0,235.0 Z\" fill=\"var(--muted)\"/><path d=\"M162.0,262 L194.0,262\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M194.0,262.0 L187.0,258.0 L187.0,266.0 Z\" fill=\"var(--muted)\"/><rect x=\"194.0\" y=\"10.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"34.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Crystal<\/text><rect x=\"194.0\" y=\"68.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"92.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Carrier oscillator<\/text><rect x=\"194.0\" y=\"126.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"150.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Buffer amplifier<\/text><rect x=\"194.0\" y=\"184.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"208.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Driver<\/text><rect x=\"194.0\" y=\"242.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"259.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Final power<\/text><text x=\"272\" y=\"273.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">amplifier<\/text><rect x=\"194.0\" y=\"300.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"324.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Band-pass filter<\/text><rect x=\"194.0\" y=\"358.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"382.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Matching unit<\/text><rect x=\"194.0\" y=\"416.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"440.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Antenna<\/text><rect x=\"6.0\" y=\"10.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"84\" y=\"34.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Microphone<\/text><rect x=\"6.0\" y=\"68.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"84\" y=\"92.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Audio amplifier<\/text><rect x=\"6.0\" y=\"126.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"84\" y=\"150.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Speech processing<\/text><rect x=\"6.0\" y=\"184.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"84\" y=\"208.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Driver<\/text><rect x=\"6.0\" y=\"242.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--accent)\" stroke-width=\"3\"/><text x=\"84\" y=\"266.0\" text-anchor=\"middle\" font-size=\"20\" font-weight=\"700\" fill=\"var(--text)\">?<\/text><\/svg>"}, {"section": "Block diagrams", "question": "Transmitter audio chain: which block gives a near-constant output whether the controller speaks softly or loudly?", "options": ["Harmonic filter", "AF mute", "VOGAD", "Clipper"], "correct": 2, "info": "VOGAD is automatic audio gain control, acting from about −22 dBm. The mute silences low-level noise, the clipper only cuts peaks and the harmonic filter cleans up after clipping.", "guide": "s14", "fig": "<svg class=\"dia\" viewBox=\"0 0 360 412\" role=\"img\" aria-label=\"Transmitter audio chain block diagram\"><path d=\"M180,50.0 L180,68.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M180.0,68.0 L176.0,61.0 L184.0,61.0 Z\" fill=\"var(--muted)\"/><path d=\"M180,108.0 L180,126.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M180.0,126.0 L176.0,119.0 L184.0,119.0 Z\" fill=\"var(--muted)\"/><path d=\"M180,166.0 L180,184.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M180.0,184.0 L176.0,177.0 L184.0,177.0 Z\" fill=\"var(--muted)\"/><path d=\"M180,224.0 L180,242.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M180.0,242.0 L176.0,235.0 L184.0,235.0 Z\" fill=\"var(--muted)\"/><path d=\"M180,282.0 L180,300.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M180.0,300.0 L176.0,293.0 L184.0,293.0 Z\" fill=\"var(--muted)\"/><path d=\"M180,340.0 L180,358.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M180.0,358.0 L176.0,351.0 L184.0,351.0 Z\" fill=\"var(--muted)\"/><rect x=\"102.0\" y=\"10.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"180\" y=\"34.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Audio in<\/text><rect x=\"102.0\" y=\"68.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"180\" y=\"85.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">AF filter<\/text><text x=\"180\" y=\"99.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">300–3400 Hz<\/text><rect x=\"102.0\" y=\"126.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"180\" y=\"143.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">AF mute<\/text><text x=\"180\" y=\"157.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">−34 dBm<\/text><rect x=\"102.0\" y=\"184.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--accent)\" stroke-width=\"3\"/><text x=\"180\" y=\"208.0\" text-anchor=\"middle\" font-size=\"20\" font-weight=\"700\" fill=\"var(--text)\">?<\/text><rect x=\"102.0\" y=\"242.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"180\" y=\"266.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Clipper<\/text><rect x=\"102.0\" y=\"300.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"180\" y=\"324.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Harmonic filter<\/text><rect x=\"102.0\" y=\"358.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"180\" y=\"382.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Audio out<\/text><\/svg>"}, {"section": "Block diagrams", "question": "Transmitter audio chain: which block comes straight after the clipper?", "options": ["AF mute", "Harmonic filter", "VOGAD", "Microphone"], "correct": 1, "info": "Clipping creates harmonics, so a filter must follow it to remove them. The mute and VOGAD come earlier.", "guide": "s14", "fig": "<svg class=\"dia\" viewBox=\"0 0 360 412\" role=\"img\" aria-label=\"Transmitter audio chain block diagram\"><path d=\"M180,50.0 L180,68.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M180.0,68.0 L176.0,61.0 L184.0,61.0 Z\" fill=\"var(--muted)\"/><path d=\"M180,108.0 L180,126.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M180.0,126.0 L176.0,119.0 L184.0,119.0 Z\" fill=\"var(--muted)\"/><path d=\"M180,166.0 L180,184.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M180.0,184.0 L176.0,177.0 L184.0,177.0 Z\" fill=\"var(--muted)\"/><path d=\"M180,224.0 L180,242.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M180.0,242.0 L176.0,235.0 L184.0,235.0 Z\" fill=\"var(--muted)\"/><path d=\"M180,282.0 L180,300.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M180.0,300.0 L176.0,293.0 L184.0,293.0 Z\" fill=\"var(--muted)\"/><path d=\"M180,340.0 L180,358.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M180.0,358.0 L176.0,351.0 L184.0,351.0 Z\" fill=\"var(--muted)\"/><rect x=\"102.0\" y=\"10.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"180\" y=\"34.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Audio in<\/text><rect x=\"102.0\" y=\"68.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"180\" y=\"85.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">AF filter<\/text><text x=\"180\" y=\"99.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">300–3400 Hz<\/text><rect x=\"102.0\" y=\"126.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"180\" y=\"143.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">AF mute<\/text><text x=\"180\" y=\"157.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">−34 dBm<\/text><rect x=\"102.0\" y=\"184.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"180\" y=\"201.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">VOGAD<\/text><text x=\"180\" y=\"215.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">−22 dBm<\/text><rect x=\"102.0\" y=\"242.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"180\" y=\"266.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Clipper<\/text><rect x=\"102.0\" y=\"300.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--accent)\" stroke-width=\"3\"/><text x=\"180\" y=\"324.0\" text-anchor=\"middle\" font-size=\"20\" font-weight=\"700\" fill=\"var(--text)\">?<\/text><rect x=\"102.0\" y=\"358.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"180\" y=\"382.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Audio out<\/text><\/svg>"}, {"section": "Block diagrams", "question": "Phase locked loop: which block compares the reference frequency with the divided output frequency?", "options": ["Phase detector", "Frequency divider", "Voltage controlled oscillator", "Reference crystal"], "correct": 0, "info": "The phase detector outputs an error signal. The divider only scales the output down, the oscillator generates it and the crystal supplies the reference.", "guide": "s14", "fig": "<svg class=\"dia\" viewBox=\"0 0 360 296\" role=\"img\" aria-label=\"Phase locked loop block diagram\"><path d=\"M84,50.0 L84,68.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M84.0,68.0 L80.0,61.0 L88.0,61.0 Z\" fill=\"var(--muted)\"/><path d=\"M84,108.0 L84,126.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M84.0,126.0 L80.0,119.0 L88.0,119.0 Z\" fill=\"var(--muted)\"/><path d=\"M84,166.0 L84,184.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M84.0,184.0 L80.0,177.0 L88.0,177.0 Z\" fill=\"var(--muted)\"/><path d=\"M84,224.0 L84,242.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M84.0,242.0 L80.0,235.0 L88.0,235.0 Z\" fill=\"var(--muted)\"/><path d=\"M162,204 L272,204 L272,166\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,166.0 L276.0,173.0 L268.0,173.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,126 L272,88 L162,88\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M162.0,88.0 L169.0,92.0 L169.0,84.0 Z\" fill=\"var(--muted)\"/><rect x=\"6.0\" y=\"10.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"84\" y=\"27.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Crystal reference<\/text><text x=\"84\" y=\"41.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">100 kHz<\/text><rect x=\"6.0\" y=\"68.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--accent)\" stroke-width=\"3\"/><text x=\"84\" y=\"92.0\" text-anchor=\"middle\" font-size=\"20\" font-weight=\"700\" fill=\"var(--text)\">?<\/text><rect x=\"6.0\" y=\"126.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"84\" y=\"150.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Low-pass filter<\/text><rect x=\"6.0\" y=\"184.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"84\" y=\"201.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Voltage controlled<\/text><text x=\"84\" y=\"215.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">oscillator<\/text><rect x=\"6.0\" y=\"242.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"84\" y=\"266.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Output 1 MHz<\/text><rect x=\"194.0\" y=\"126.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"150.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Divide by 10<\/text><text x=\"220\" y=\"82\" font-size=\"11.5\" fill=\"var(--muted)\">feedback<\/text><\/svg>"}, {"section": "Block diagrams", "question": "Phase locked loop: the output is 1 MHz and the reference is 100 kHz. What must the divider divide by?", "options": ["2", "100", "1000", "10"], "correct": 3, "info": "1 MHz divided by 10 is 100 kHz, which matches the reference. The other ratios would not give 100 kHz.", "guide": "s14", "fig": "<svg class=\"dia\" viewBox=\"0 0 360 296\" role=\"img\" aria-label=\"Phase locked loop block diagram\"><path d=\"M84,50.0 L84,68.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M84.0,68.0 L80.0,61.0 L88.0,61.0 Z\" fill=\"var(--muted)\"/><path d=\"M84,108.0 L84,126.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M84.0,126.0 L80.0,119.0 L88.0,119.0 Z\" fill=\"var(--muted)\"/><path d=\"M84,166.0 L84,184.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M84.0,184.0 L80.0,177.0 L88.0,177.0 Z\" fill=\"var(--muted)\"/><path d=\"M84,224.0 L84,242.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M84.0,242.0 L80.0,235.0 L88.0,235.0 Z\" fill=\"var(--muted)\"/><path d=\"M162,204 L272,204 L272,166\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,166.0 L276.0,173.0 L268.0,173.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,126 L272,88 L162,88\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M162.0,88.0 L169.0,92.0 L169.0,84.0 Z\" fill=\"var(--muted)\"/><rect x=\"6.0\" y=\"10.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"84\" y=\"27.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Crystal reference<\/text><text x=\"84\" y=\"41.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">100 kHz<\/text><rect x=\"6.0\" y=\"68.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"84\" y=\"92.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Phase detector<\/text><rect x=\"6.0\" y=\"126.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"84\" y=\"150.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Low-pass filter<\/text><rect x=\"6.0\" y=\"184.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"84\" y=\"201.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Voltage controlled<\/text><text x=\"84\" y=\"215.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">oscillator<\/text><rect x=\"6.0\" y=\"242.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"84\" y=\"266.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Output 1 MHz<\/text><rect x=\"194.0\" y=\"126.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--accent)\" stroke-width=\"3\"/><text x=\"272\" y=\"150.0\" text-anchor=\"middle\" font-size=\"20\" font-weight=\"700\" fill=\"var(--text)\">?<\/text><text x=\"220\" y=\"82\" font-size=\"11.5\" fill=\"var(--muted)\">feedback<\/text><\/svg>"}, {"section": "Block diagrams", "question": "FM transmitter: which block is varied directly by the audio signal?", "options": ["RF amplifier", "RF band-pass filter", "Voltage controlled oscillator", "Antenna"], "correct": 2, "info": "Audio voltage moves the oscillator frequency, which is frequency modulation. The later blocks only amplify, filter and radiate.", "guide": "s14", "fig": "<svg class=\"dia\" viewBox=\"0 0 360 412\" role=\"img\" aria-label=\"FM transmitter block diagram\"><path d=\"M180,50.0 L180,68.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M180.0,68.0 L176.0,61.0 L184.0,61.0 Z\" fill=\"var(--muted)\"/><path d=\"M180,108.0 L180,126.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M180.0,126.0 L176.0,119.0 L184.0,119.0 Z\" fill=\"var(--muted)\"/><path d=\"M180,166.0 L180,184.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M180.0,184.0 L176.0,177.0 L184.0,177.0 Z\" fill=\"var(--muted)\"/><path d=\"M180,224.0 L180,242.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M180.0,242.0 L176.0,235.0 L184.0,235.0 Z\" fill=\"var(--muted)\"/><path d=\"M180,282.0 L180,300.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M180.0,300.0 L176.0,293.0 L184.0,293.0 Z\" fill=\"var(--muted)\"/><path d=\"M180,340.0 L180,358.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M180.0,358.0 L176.0,351.0 L184.0,351.0 Z\" fill=\"var(--muted)\"/><rect x=\"102.0\" y=\"10.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"180\" y=\"34.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Microphone<\/text><rect x=\"102.0\" y=\"68.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"180\" y=\"92.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Audio amplifier<\/text><rect x=\"102.0\" y=\"126.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"180\" y=\"150.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Audio low-pass filter<\/text><rect x=\"102.0\" y=\"184.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--accent)\" stroke-width=\"3\"/><text x=\"180\" y=\"208.0\" text-anchor=\"middle\" font-size=\"20\" font-weight=\"700\" fill=\"var(--text)\">?<\/text><rect x=\"102.0\" y=\"242.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"180\" y=\"266.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">RF amplifier<\/text><rect x=\"102.0\" y=\"300.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"180\" y=\"324.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">RF band-pass filter<\/text><rect x=\"102.0\" y=\"358.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"180\" y=\"382.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Antenna<\/text><\/svg>"}, {"section": "Block diagrams", "question": "Superheterodyne receiver: which block combines the incoming signal with the local oscillator to produce the IF?", "options": ["Demodulator", "Mixer", "RF amplifier", "Selective filter"], "correct": 1, "info": "The mixer produces the intermediate frequency. The demodulator recovers audio later; the RF amplifier and filter do not change frequency.", "guide": "s14", "fig": "<svg class=\"dia\" viewBox=\"0 0 360 528\" role=\"img\" aria-label=\"Superheterodyne receiver block diagram\"><path d=\"M272,50.0 L272,68.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,68.0 L268.0,61.0 L276.0,61.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,108.0 L272,126.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,126.0 L268.0,119.0 L276.0,119.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,166.0 L272,184.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,184.0 L268.0,177.0 L276.0,177.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,224.0 L272,242.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,242.0 L268.0,235.0 L276.0,235.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,282.0 L272,300.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,300.0 L268.0,293.0 L276.0,293.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,340.0 L272,358.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,358.0 L268.0,351.0 L276.0,351.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,398.0 L272,416.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,416.0 L268.0,409.0 L276.0,409.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,456.0 L272,474.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,474.0 L268.0,467.0 L276.0,467.0 Z\" fill=\"var(--muted)\"/><path d=\"M162.0,146 L194.0,146\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M194.0,146.0 L187.0,142.0 L187.0,150.0 Z\" fill=\"var(--muted)\"/><path d=\"M194,378 L4,378 L4,88 L194,88\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M194.0,88.0 L187.0,84.0 L187.0,92.0 Z\" fill=\"var(--muted)\"/><rect x=\"194.0\" y=\"10.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"34.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Antenna<\/text><rect x=\"194.0\" y=\"68.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"92.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">RF amplifier<\/text><rect x=\"194.0\" y=\"126.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--accent)\" stroke-width=\"3\"/><text x=\"272\" y=\"150.0\" text-anchor=\"middle\" font-size=\"20\" font-weight=\"700\" fill=\"var(--text)\">?<\/text><rect x=\"194.0\" y=\"184.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"208.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">IF amplifier<\/text><rect x=\"194.0\" y=\"242.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"266.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Selective filter<\/text><rect x=\"194.0\" y=\"300.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"324.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">IF amplifier<\/text><rect x=\"194.0\" y=\"358.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"382.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Demodulator<\/text><rect x=\"194.0\" y=\"416.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"440.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Audio amplifier<\/text><rect x=\"194.0\" y=\"474.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"498.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Speaker<\/text><rect x=\"6.0\" y=\"126.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"84\" y=\"143.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Local oscillator<\/text><text x=\"84\" y=\"157.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">or synthesiser<\/text><text x=\"8\" y=\"82\" font-size=\"11.5\" fill=\"var(--muted)\">AGC<\/text><\/svg>"}, {"section": "Block diagrams", "question": "Superheterodyne receiver: what is the block after the last IF amplifier?", "options": ["Local oscillator", "Mixer", "Antenna", "Demodulator"], "correct": 3, "info": "The demodulator recovers the audio from the IF signal. The oscillator and mixer are before the IF stages.", "guide": "s14", "fig": "<svg class=\"dia\" viewBox=\"0 0 360 528\" role=\"img\" aria-label=\"Superheterodyne receiver block diagram\"><path d=\"M272,50.0 L272,68.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,68.0 L268.0,61.0 L276.0,61.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,108.0 L272,126.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,126.0 L268.0,119.0 L276.0,119.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,166.0 L272,184.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,184.0 L268.0,177.0 L276.0,177.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,224.0 L272,242.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,242.0 L268.0,235.0 L276.0,235.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,282.0 L272,300.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,300.0 L268.0,293.0 L276.0,293.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,340.0 L272,358.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,358.0 L268.0,351.0 L276.0,351.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,398.0 L272,416.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,416.0 L268.0,409.0 L276.0,409.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,456.0 L272,474.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,474.0 L268.0,467.0 L276.0,467.0 Z\" fill=\"var(--muted)\"/><path d=\"M162.0,146 L194.0,146\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M194.0,146.0 L187.0,142.0 L187.0,150.0 Z\" fill=\"var(--muted)\"/><path d=\"M194,378 L4,378 L4,88 L194,88\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M194.0,88.0 L187.0,84.0 L187.0,92.0 Z\" fill=\"var(--muted)\"/><rect x=\"194.0\" y=\"10.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"34.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Antenna<\/text><rect x=\"194.0\" y=\"68.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"92.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">RF amplifier<\/text><rect x=\"194.0\" y=\"126.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"150.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Mixer<\/text><rect x=\"194.0\" y=\"184.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"208.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">IF amplifier<\/text><rect x=\"194.0\" y=\"242.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"266.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Selective filter<\/text><rect x=\"194.0\" y=\"300.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"324.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">IF amplifier<\/text><rect x=\"194.0\" y=\"358.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--accent)\" stroke-width=\"3\"/><text x=\"272\" y=\"382.0\" text-anchor=\"middle\" font-size=\"20\" font-weight=\"700\" fill=\"var(--text)\">?<\/text><rect x=\"194.0\" y=\"416.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"440.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Audio amplifier<\/text><rect x=\"194.0\" y=\"474.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"498.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Speaker<\/text><rect x=\"6.0\" y=\"126.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"84\" y=\"143.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Local oscillator<\/text><text x=\"84\" y=\"157.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">or synthesiser<\/text><text x=\"8\" y=\"82\" font-size=\"11.5\" fill=\"var(--muted)\">AGC<\/text><\/svg>"}, {"section": "Block diagrams", "question": "Superheterodyne receiver: what does the feedback path from the demodulator to the earlier stages do?", "options": ["Keeps the output level steady as signal strength changes", "Changes the transmit frequency", "Removes the carrier before the antenna", "Keys the transmitter"], "correct": 0, "info": "It is automatic gain control. A receiver feedback path has nothing to do with transmit frequency or keying.", "guide": "s14", "fig": "<svg class=\"dia\" viewBox=\"0 0 360 528\" role=\"img\" aria-label=\"Superheterodyne receiver block diagram\"><path d=\"M272,50.0 L272,68.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,68.0 L268.0,61.0 L276.0,61.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,108.0 L272,126.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,126.0 L268.0,119.0 L276.0,119.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,166.0 L272,184.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,184.0 L268.0,177.0 L276.0,177.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,224.0 L272,242.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,242.0 L268.0,235.0 L276.0,235.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,282.0 L272,300.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,300.0 L268.0,293.0 L276.0,293.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,340.0 L272,358.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,358.0 L268.0,351.0 L276.0,351.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,398.0 L272,416.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,416.0 L268.0,409.0 L276.0,409.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,456.0 L272,474.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,474.0 L268.0,467.0 L276.0,467.0 Z\" fill=\"var(--muted)\"/><path d=\"M162.0,146 L194.0,146\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M194.0,146.0 L187.0,142.0 L187.0,150.0 Z\" fill=\"var(--muted)\"/><path d=\"M194,378 L4,378 L4,88 L194,88\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M194.0,88.0 L187.0,84.0 L187.0,92.0 Z\" fill=\"var(--muted)\"/><rect x=\"194.0\" y=\"10.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"34.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Antenna<\/text><rect x=\"194.0\" y=\"68.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"92.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">RF amplifier<\/text><rect x=\"194.0\" y=\"126.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"150.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Mixer<\/text><rect x=\"194.0\" y=\"184.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"208.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">IF amplifier<\/text><rect x=\"194.0\" y=\"242.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"266.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Selective filter<\/text><rect x=\"194.0\" y=\"300.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"324.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">IF amplifier<\/text><rect x=\"194.0\" y=\"358.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"382.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Demodulator<\/text><rect x=\"194.0\" y=\"416.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"440.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Audio amplifier<\/text><rect x=\"194.0\" y=\"474.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"498.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Speaker<\/text><rect x=\"6.0\" y=\"126.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"84\" y=\"143.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Local oscillator<\/text><text x=\"84\" y=\"157.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">or synthesiser<\/text><text x=\"8\" y=\"82\" font-size=\"11.5\" fill=\"var(--muted)\">AGC<\/text><\/svg>"}, {"section": "Block diagrams", "question": "Tuned radio frequency (TRF) receiver: what is its main feature compared with a superheterodyne?", "options": ["It converts every signal to one IF", "It needs a local oscillator and a mixer", "Each radio frequency stage must be tuned to the wanted frequency", "It can only receive FM"], "correct": 2, "info": "A TRF has tuned RF stages straight into the detector. One common IF, the oscillator and the mixer are what make a superheterodyne.", "guide": "s14", "fig": "<svg class=\"dia\" viewBox=\"0 0 360 470\" role=\"img\" aria-label=\"Tuned radio frequency (TRF) receiver block diagram\"><path d=\"M272,50.0 L272,68.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,68.0 L268.0,61.0 L276.0,61.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,108.0 L272,126.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,126.0 L268.0,119.0 L276.0,119.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,166.0 L272,184.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,184.0 L268.0,177.0 L276.0,177.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,224.0 L272,242.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,242.0 L268.0,235.0 L276.0,235.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,282.0 L272,300.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,300.0 L268.0,293.0 L276.0,293.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,340.0 L272,358.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,358.0 L268.0,351.0 L276.0,351.0 Z\" fill=\"var(--muted)\"/><path d=\"M272,398.0 L272,416.0\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,416.0 L268.0,409.0 L276.0,409.0 Z\" fill=\"var(--muted)\"/><path d=\"M194,262 L110,262 L110,88 L194,88\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M194.0,88.0 L187.0,84.0 L187.0,92.0 Z\" fill=\"var(--muted)\"/><path d=\"M110,146 L194,146\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M194.0,146.0 L187.0,142.0 L187.0,150.0 Z\" fill=\"var(--muted)\"/><path d=\"M110,204 L194,204\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M194.0,204.0 L187.0,200.0 L187.0,208.0 Z\" fill=\"var(--muted)\"/><rect x=\"194.0\" y=\"10.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"34.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Antenna<\/text><rect x=\"194.0\" y=\"68.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"85.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">RF tuned filter<\/text><text x=\"272\" y=\"99.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">+ RF amplifier<\/text><rect x=\"194.0\" y=\"126.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"143.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">RF tuned filter<\/text><text x=\"272\" y=\"157.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">+ RF amplifier<\/text><rect x=\"194.0\" y=\"184.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"201.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">RF tuned filter<\/text><text x=\"272\" y=\"215.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">+ RF amplifier<\/text><rect x=\"194.0\" y=\"242.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"266.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Detector<\/text><rect x=\"194.0\" y=\"300.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"324.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Low-pass filter<\/text><rect x=\"194.0\" y=\"358.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"382.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">AF amplifier<\/text><rect x=\"194.0\" y=\"416.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"440.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Speaker<\/text><text x=\"114\" y=\"276\" font-size=\"11.5\" fill=\"var(--muted)\">AGC<\/text><\/svg>"}, {"section": "Block diagrams", "question": "Voice switch system: which block connects operator positions to the radio and telephone interfaces?", "options": ["Management system", "Core switching system", "Headset", "Antenna"], "correct": 1, "info": "The duplicated core switch routes every call. The management system configures and monitors; it does not carry traffic in normal operation.", "guide": "s14", "fig": "<svg class=\"dia\" viewBox=\"0 0 360 249.60000000000002\" role=\"img\" aria-label=\"Voice switch system block diagram\"><path d=\"M272,50.0 L272,102.80000000000001\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,102.80000000000001 L268.0,95.80000000000001 L276.0,95.80000000000001 Z\" fill=\"var(--muted)\"/><path d=\"M162.0,122.80000000000001 L194.0,122.80000000000001\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M194.0,122.80000000000001 L187.0,118.80000000000001 L187.0,126.80000000000001 Z\" fill=\"var(--muted)\"/><path d=\"M272,142.8 L272,195.60000000000002\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M272.0,195.60000000000002 L268.0,188.60000000000002 L276.0,188.60000000000002 Z\" fill=\"var(--muted)\"/><path d=\"M222,142.8 L222,169.2 L84,169.2 L84,195.60000000000002\" fill=\"none\" stroke=\"var(--muted)\" stroke-width=\"1.5\"/><path d=\"M84.0,195.60000000000002 L80.0,188.60000000000002 L88.0,188.60000000000002 Z\" fill=\"var(--muted)\"/><rect x=\"194.0\" y=\"10.0\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"27.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Operator<\/text><text x=\"272\" y=\"41.0\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">positions<\/text><rect x=\"194.0\" y=\"102.80000000000001\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--accent)\" stroke-width=\"3\"/><text x=\"272\" y=\"126.80000000000001\" text-anchor=\"middle\" font-size=\"20\" font-weight=\"700\" fill=\"var(--text)\">?<\/text><rect x=\"6.0\" y=\"102.80000000000001\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"84\" y=\"119.80000000000001\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Management<\/text><text x=\"84\" y=\"133.8\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">system<\/text><rect x=\"6.0\" y=\"195.60000000000002\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"84\" y=\"219.60000000000002\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Radio interfaces<\/text><rect x=\"194.0\" y=\"195.60000000000002\" width=\"156\" height=\"40\" rx=\"7\" fill=\"var(--panel-2)\" stroke=\"var(--border)\" stroke-width=\"1.5\"/><text x=\"272\" y=\"212.60000000000002\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">Telephone<\/text><text x=\"272\" y=\"226.60000000000002\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"500\" fill=\"var(--text)\">interfaces<\/text><\/svg>"}, {"section": "Extras for deck 102 (not from the course)", "question": "Which body’s Radio Regulations allocate the frequency bands, including the aeronautical VHF band?", "options": ["ETSI", "ITU", "EUROCAE", "IEEE"], "correct": 1, "info": "The International Telecommunication Union allocates spectrum worldwide. ETSI writes European equipment standards, EUROCAE aviation equipment specifications and IEEE engineering standards.", "guide": "s15"}, {"section": "Extras for deck 102 (not from the course)", "question": "Who licenses a ground radio station for use in a particular country?", "options": ["The aircraft operator", "The equipment maker", "The national radio regulator", "Any ATSEP on site"], "correct": 2, "info": "Licensing is a national matter, under national law and regulation. Operators, makers and technicians cannot grant themselves the right to transmit.", "guide": "s15"}, {"section": "Extras for deck 102 (not from the course)", "question": "Which instrument shows both forward and reflected power on an antenna feeder?", "options": ["Directional wattmeter", "Frequency counter", "Headset", "Multimeter on the DC range"], "correct": 0, "info": "Forward and reflected power give the VSWR. A counter reads frequency only, and the others cannot separate the two directions.", "guide": "s15"}, {"section": "Extras for deck 102 (not from the course)", "question": "You must measure transmitter output power without radiating. What do you connect to the output?", "options": ["The normal antenna", "An open cable", "A short circuit", "A dummy load"], "correct": 3, "info": "A dummy load is a 50 Ω resistor that turns the power into heat. The antenna radiates; open and short circuits reflect the power back.", "guide": "s15"}, {"section": "Extras for deck 102 (not from the course)", "question": "Which instrument is best for finding harmonics and spurious emissions?", "options": ["SINAD meter", "Spectrum analyser", "Dummy load", "Ohmmeter"], "correct": 1, "info": "It shows signal level against frequency. A SINAD meter judges received audio, the load only absorbs power and an ohmmeter measures resistance.", "guide": "s15"}, {"section": "Extras for deck 102 (not from the course)", "question": "Several receivers must share one antenna. What do you use?", "options": ["Combiner", "Dummy load", "Multicoupler", "Matching crystal"], "correct": 2, "info": "A multicoupler splits one antenna between receivers. A combiner is the transmit-side device that joins several transmitters.", "guide": "s15"}, {"section": "Extras for deck 102 (not from the course)", "question": "What does an isolator (a circulator with a terminated port) after a transmitter do?", "options": ["Lets power out and diverts power coming back into a load", "Raises the carrier frequency", "Adds audio to the carrier", "Converts AM to FM"], "correct": 0, "info": "It is a one-way device, which protects the amplifier and reduces intermodulation. It does not change frequency or modulation.", "guide": "s15"}, {"section": "Extras for deck 102 (not from the course)", "question": "Why use a multi-cavity filter instead of a single cavity?", "options": ["It gains power", "It removes the need for an antenna", "It widens the passband to take the whole band", "It rejects nearby frequencies more sharply"], "correct": 3, "info": "Cavities in a row give steeper filter edges, at the cost of a little more loss. A passive filter adds no power.", "guide": "s15"}, {"section": "Calculation drill", "question": "A ground antenna is 25 m high and an aircraft is at 3000 m. What is the approximate maximum line-of-sight range?", "options": ["120 km", "205 km", "245 km", "410 km"], "correct": 2, "info": "4.1 × (√25 + √3000) = 4.1 × (5 + 54.8), about 245 km. The others come from using only part of the formula or wrong roots.", "guide": "s16"}, {"section": "Calculation drill", "question": "A transmitter delivers 50 W. What is that in dBm?", "options": ["17 dBm", "47 dBm", "50 dBm", "77 dBm"], "correct": 1, "info": "50 W is 50,000 mW, and 10 × log10(50,000) is 47. 17 is the figure in dBW; 50 dBm would be 100 W.", "guide": "s16"}, {"section": "Calculation drill", "question": "Power goes from 25 W to 50 W. What is the change?", "options": ["+3 dB", "+2 dB", "+10 dB", "+25 dB"], "correct": 0, "info": "Doubling power is +3 dB. +10 dB would be ten times the power.", "guide": "s16"}, {"section": "Calculation drill", "question": "Transmit 47 dBm, TX cable loss 2 dB, TX antenna gain 2 dB, path loss 115 dB, RX antenna gain 2 dB, RX cable loss 2 dB. Received level?", "options": ["−64 dBm", "−72 dBm", "+68 dBm", "−68 dBm"], "correct": 3, "info": "47 − 2 + 2 − 115 + 2 − 2 = −68 dBm. Losses subtract and gains add; a positive result would mean more power than was sent less the path loss.", "guide": "s16"}, {"section": "Calculation drill", "question": "The received level is −68 dBm and the minimum needed is −81 dBm. What is the margin?", "options": ["−13 dB", "13 dB", "149 dB", "68 dB"], "correct": 1, "info": "−68 is 13 dB above −81. A negative margin would mean the link fails; adding the two numbers is wrong.", "guide": "s16"}, {"section": "Calculation drill", "question": "A 120 MHz signal has a wavelength of about:", "options": ["0.4 m", "1.25 m", "2.5 m", "25 m"], "correct": 2, "info": "300 ÷ frequency in MHz = 2.5 m. 1.25 m is the half-wave antenna length, not the wavelength.", "guide": "s16"}, {"section": "Calculation drill", "question": "An AM envelope has a maximum of 19 V and a minimum of 1 V. What is the modulation depth?", "options": ["90%", "95%", "80%", "19%"], "correct": 0, "info": "(19 − 1) ÷ (19 + 1) = 0.9, which meets the more than 85% requirement. The other values do not follow the formula.", "guide": "s16"}, {"section": "Calculation drill", "question": "Forward power is 100 W and reflected power is 4 W. What is the VSWR?", "options": ["1.04", "4.0", "25", "1.5"], "correct": 3, "info": "√(4 ÷ 100) = 0.2, and (1 + 0.2) ÷ (1 − 0.2) = 1.5. The other figures use the powers directly without the square root.", "guide": "s16"}, {"section": "Calculation drill", "question": "How many voice channels do four E1 links carry, using 30 per link?", "options": ["128", "120", "92", "64"], "correct": 1, "info": "4 × 30 = 120. 128 counts all 32 time slots, including the two used for synchronisation and data.", "guide": "s16"}, {"section": "Calculation drill", "question": "A recorder holds 10 channels at 64 kbit/s, recording continuously for one day. About how much storage is that?", "options": ["690 MB", "55 GB", "6.9 GB", "691 GB"], "correct": 2, "info": "64 kbit/s is 8 kB/s; × 10 channels × 86,400 s is about 6.9 GB. 55 GB is the result if bits are not converted to bytes.", "guide": "s16"}, {"section": "Course quiz", "question": "What does the crystal detector receiver consist of?", "options": ["Diode detector", "Headphones", "Selective filter", "Mixer", "Adapter circuit", "Fidelity mixer", "Frequency synthesizer"], "correct": [0, 1, 4], "info": "(Course quiz Q1) Deck 101: adapter circuit, diode detector, headphones.", "guide": "s18"}, {"section": "Course quiz", "question": "Continuity of service and communication chain integrity are ensured by improving three parameters.", "options": ["Feasibility", "Availability", "Maintainability", "Redundancy", "Reactivity", "Stability"], "correct": [1, 2, 3], "info": "(Course quiz Q2) Deck 110: availability, redundancy and maintainability.", "guide": "s18"}, {"section": "Course quiz", "question": "Where is the minimum required field strength for ATC VHF voice stated?", "options": ["ICAO Annex 10", "ICAO Annex 11", "ICAO Annex 13", "EUROCAE ED-137"], "correct": 0, "info": "(Course quiz Q3) Deck 102: ICAO Annex 10, 75 µV/m aircraft, 20 µV/m ground.", "guide": "s18"}, {"section": "Course quiz", "question": "Several transmitters can share one antenna by using:", "options": ["Narrow band-pass filters connected in a star network", "Wide band-pass filters connected in a star network", "Wide band-pass filters connected in a ring network"], "correct": 0, "info": "(Course quiz Q4) Narrow filters keep the transmitters apart. General radio theory; the deck text only names combiners.", "guide": "s18"}, {"section": "Course quiz", "question": "What is the gain of the isotropic antenna?", "options": ["0.1 dBi", "1 dBi", "0 dBi", "10 dBi"], "correct": 2, "info": "(Course quiz Q5) It is the reference itself.", "guide": "s18"}, {"section": "Course quiz", "question": "Which equipment measures transmitter frequency stability?", "options": ["Frequency counter", "Voltmeter", "Ammeter", "Ohmmeter", "Fluxmeter"], "correct": 0, "info": "(Course quiz Q6) Deck 101: HP 53181A frequency counter.", "guide": "s18"}, {"section": "Course quiz", "question": "A modulated RF signal is the output of the transmitter.", "options": ["True", "False"], "correct": 0, "info": "(Course quiz Q7) Carrier plus information, amplified.", "guide": "s18"}, {"section": "Course quiz", "question": "Which component converts data into signals by transforming and encoding information into electromagnetic signals?", "options": ["Transmitter", "Receiver", "Channel", "Antenna"], "correct": 0, "info": "(Course quiz Q8) The transmitter encodes and modulates.", "guide": "s18"}, {"section": "Course quiz", "question": "FM is immune to amplitude variation, suppressing man-made and atmospheric noise: its main advantage over AM.", "options": ["True", "False"], "correct": 0, "info": "(Course quiz Q9) Information is in frequency, so amplitude noise can be removed.", "guide": "s18"}, {"section": "Course quiz", "question": "An ESD protected workplace prevents damage to sensitive components by providing:", "options": ["A line to earth for neutralising and draining off surges", "Extremely low humidity", "Static dissipative working plates connected to a common ground", "A wrist strap to drain off charges"], "correct": [0, 2, 3], "info": "(Course quiz Q10) Deck 110: a line to earth, dissipative work plates on a common ground and a wrist strap. Low humidity increases static.", "guide": "s18"}, {"section": "Course quiz", "question": "The antenna system adjustment can be measured with:", "options": ["Accelerometer", "Wattmeter", "Ammeter", "Gyrometer"], "correct": 1, "info": "(Course quiz Q11) A wattmeter reads forward and reflected power.", "guide": "s18"}, {"section": "Course quiz", "question": "Electrostatic sensitive devices can be damaged or destroyed by electrostatic ...", "options": ["discharge", "modulation", "polarisation", "induction heating"], "correct": 0, "info": "(Course quiz Q12) ESD = electrostatic discharge.", "guide": "s18"}, {"section": "Course quiz", "question": "Selectivity is the ability to:", "options": ["Select the wanted frequency and reject others", "Reproduce all modulation frequencies equally", "Receive weak signals"], "correct": 0, "info": "(Course quiz Q13) Deck 101.", "guide": "s18"}, {"section": "Course quiz", "question": "Fidelity is the ability to:", "options": ["Select the wanted frequency and reject others", "Reproduce all modulation frequencies equally", "Receive weak signals"], "correct": 1, "info": "(Course quiz Q13) Deck 101.", "guide": "s18"}, {"section": "Course quiz", "question": "Sensitivity is the ability to:", "options": ["Select the wanted frequency and reject others", "Reproduce all modulation frequencies equally", "Receive weak signals"], "correct": 2, "info": "(Course quiz Q13) Deck 101.", "guide": "s18"}, {"section": "Course quiz", "question": "The measured value of SINAD must be:", "options": ["≥12 dB", "≥1.2 dB", "≥120 dB"], "correct": 0, "info": "(Course quiz Q14) Deck 101 receiver test.", "guide": "s18"}, {"section": "Course quiz", "question": "Which amplitude modulation is used for voice Air-Ground communication?", "options": ["VSB-SC", "SSB-SC", "DSB-SC", "DSB-TC"], "correct": 3, "info": "(Course quiz Q15) A3E: double sideband with transmitted carrier.", "guide": "s18"}, {"section": "Course quiz", "question": "Modulation is signal processing by which a(n) ... signal is injected into a transmitted signal.", "options": ["information", "carrier", "noise", "image"], "correct": 0, "info": "(Course quiz Q16) Deck 101 wording.", "guide": "s18"}, {"section": "Course quiz", "question": "Superheterodyne receivers convert all incoming signals to the:", "options": ["Image frequency", "High frequency", "Intermediate frequency"], "correct": 2, "info": "(Course quiz Q17) The IF.", "guide": "s18"}, {"section": "Course quiz", "question": "Noise is a measure that shows the relationship between the:", "options": ["Transmitted and reflected standing waves", "Desired signal and the background noise", "Unwanted higher frequencies and desired signal"], "correct": 1, "info": "(Course quiz Q18) Deck 101 wording.", "guide": "s18"}, {"section": "Course quiz", "question": "Noise affects the signal in a communication system at the:", "options": ["Transmitter", "Channel", "Information source"], "correct": 1, "info": "(Course quiz Q19) It is added on the way from transmitter to receiver.", "guide": "s18"}, {"section": "Course quiz", "question": "Intermodulation distortion occurs due to:", "options": ["Electrostatic discharge", "Generation of new signals and harmonics", "Atmospheric noise", "Cross-talk between channels"], "correct": 1, "info": "(Course quiz Q20) Caused by nonlinearity, mainly in mixers.", "guide": "s18"}, {"section": "Course quiz", "question": "In a low level AM transmitter modulation takes place:", "options": ["At the power amplifier", "Before the power amplifier", "After the power amplifier"], "correct": 1, "info": "(Course quiz Q21) Deck 101.", "guide": "s18"}, {"section": "Course quiz", "question": "The voice switch is digital or analogue, depending on the manufacturer.", "options": ["True", "False"], "correct": 1, "info": "(Course quiz Q22) Deck 103: the VCS is a totally digital system.", "guide": "s18"}, {"section": "Course quiz", "question": "Which system provides unlimited access to all communication resources at any time?", "options": ["The pre-blocking voice system", "The non-blocking voice system", "The un-blocking voice system", "Nothing provides unlimited access"], "correct": 1, "info": "(Course quiz Q23) Deck 103.", "guide": "s18"}, {"section": "Course quiz", "question": "Assigned band that ATC/aircraft VHF voice communications use?", "options": ["118.000–136.975 MHz", "117.975–137 MHz", "108–117.975 MHz"], "correct": 0, "info": "(Course quiz Q24) Channel range in deck 101.", "guide": "s18"}, {"section": "Course quiz", "question": "VHF band allocated by ICAO Annex 10 Vol III for ATC?", "options": ["118.000–136.975 MHz", "117.975–137 MHz", "108–117.975 MHz"], "correct": 1, "info": "(Course quiz Q24) Band limits in deck 102.", "guide": "s18"}, {"section": "Course quiz", "question": "How many wires are used for phantom signalling?", "options": ["1", "2", "3", "4"], "correct": 1, "info": "(Course quiz Q25) Deck 105: two wires, no third needed for the virtual circuit.", "guide": "s18"}, {"section": "Course quiz", "question": "Audio received on one sector's frequencies is retransmitted on the other sectors' frequencies. This is:", "options": ["Scattering or refraction", "Cross coupling or retransmission", "Radio relay or pull through"], "correct": 1, "info": "(Course quiz Q26) Deck 104.", "guide": "s18"}, {"section": "Course quiz", "question": "Instantaneous Access calls should be established within ... seconds for 99% of attempts.", "options": ["1", "2", "15", "5"], "correct": 0, "info": "(Course quiz Q27) Deck 109.", "guide": "s18"}, {"section": "Course quiz", "question": "Direct Access calls should be established within ... seconds for 99% of attempts.", "options": ["1", "2", "15", "5"], "correct": 1, "info": "(Course quiz Q28) Deck 109.", "guide": "s18"}, {"section": "Course quiz", "question": "Indirect Access calls should be established within ... seconds for 99% of attempts.", "options": ["1", "2", "15", "5"], "correct": 2, "info": "(Course quiz Q29) Deck 109.", "guide": "s18"}, {"section": "Course quiz", "question": "Which propagation mode is primarily associated with the VHF band?", "options": ["Direct wave (line of sight)", "Ground wave", "Sky wave", "Tropospheric scatter"], "correct": 0, "info": "(Course quiz Q30) Deck 102.", "guide": "s18"}, {"section": "Course quiz", "question": "In ATS-R2 line signalling digit 7 indicates:", "options": ["Priority level", "Destination address", "Caller address", "End of dialling"], "correct": 0, "info": "(Course quiz Q31) 6 destination digits, then priority, then 6 source.", "guide": "s18"}, {"section": "Course quiz", "question": "Operating one frequency from several radios on different sites with a slight transmit offset is:", "options": ["CLIMAX", "BSS", "Cross-coupling", "8.33 kHz spacing"], "correct": 0, "info": "(Course quiz Q32) Decks 104 and 105.", "guide": "s18"}, {"section": "Course quiz", "question": "Radio control equipment is inserted between the VCS and radios for sending identification of CWPs.", "options": ["No, it is for controlling and monitoring CWPs", "Yes", "No, it is for controlling and monitoring remote radios", "No, it is for sending identification of the radios"], "correct": 2, "info": "(Course quiz Q33) Deck 105.", "guide": "s18"}, {"section": "Course quiz", "question": "IA calls should be established within 1 second or less for 99% of call attempts.", "options": ["True", "False"], "correct": 0, "info": "(Course quiz Q34) Deck 109.", "guide": "s18"}, {"section": "Course quiz", "question": "Should DA calls be established within 2 seconds or less for 99% of attempts?", "options": ["No", "Yes"], "correct": 1, "info": "(Course quiz Q35) Deck 109.", "guide": "s18"}, {"section": "Course quiz", "question": "CWP A presses CWP B's button on the VCS and B accepts. This service is called remote access (RA).", "options": ["True", "False"], "correct": 1, "info": "(Course quiz Q36) It is Direct Access.", "guide": "s18"}, {"section": "Course quiz", "question": "Which two supplementary services does a priority call use?", "options": ["Call transfer", "Call priority interrupt", "Call forwarding", "Call intrusion"], "correct": [1, 3], "info": "(Course quiz Q37) Deck 109.", "guide": "s18"}, {"section": "Course quiz", "question": "IA calls are automatically answered regardless of ground or radio calls in progress.", "options": ["True", "False"], "correct": 0, "info": "(Course quiz Q38) Deck 109 wording.", "guide": "s18"}, {"section": "Course quiz", "question": "In which access is the called party reached within 2 seconds?", "options": ["Direct", "Instantaneous", "Indirect"], "correct": 0, "info": "(Course quiz Q39) DA = 2 s.", "guide": "s18"}, {"section": "Course quiz", "question": "Which are digital signalling protocols?", "options": ["ATS-R2", "SIP", "ATS-QSIG", "ATS-N5"], "correct": [1, 2], "info": "(Course quiz Q40) R2 and No5 are analogue MFC.", "guide": "s18"}, {"section": "Course quiz", "question": "Which two protocols use compelled signalling and MFC codes?", "options": ["ATS-R2", "ATS-N6", "LB", "ATS-N5", "SIP", "ATS-QSIG"], "correct": [0, 3], "info": "(Course quiz Q41) Deck 107.", "guide": "s18"}, {"section": "Course quiz", "question": "ATS-QSIG can establish a telephone call in less than 1 second.", "options": ["True", "False"], "correct": 0, "info": "(Course quiz Q42) Deck 107 highlights QSIG fast call performance.", "guide": "s18"}, {"section": "Course quiz", "question": "In MFC-R2, a call collision is ... because the B side has a longer seizure tone.", "options": ["solved", "unsolvable", "ignored"], "correct": 0, "info": "(Course quiz Q43) Deck 107.", "guide": "s18"}, {"section": "Course quiz", "question": "BSS is a method to monitor and activate the BSS button.", "options": ["True", "False"], "correct": 1, "info": "(Course quiz Q44) BSS automatically selects the best received signal.", "guide": "s18"}, {"section": "Course quiz", "question": "Which factors limit VHF transmission range?", "options": ["Signal amplitude", "Transmitter power", "The horizon"], "correct": [1, 2], "info": "(Course quiz Q45) Deck 102: horizon, transmitter power, receiver sensitivity.", "guide": "s18"}, {"section": "Course quiz", "question": "The ATS-QSIG interface is a digital 64 kbit/s leased line, 4 wire.", "options": ["True", "False"], "correct": 0, "info": "(Course quiz Q46) Deck 106.", "guide": "s18"}, {"section": "Course quiz", "question": "PTT activates the ... for transmission of speech.", "options": ["transmitter", "receiver", "squelch", "recorder"], "correct": 0, "info": "(Course quiz Q47) Push to talk keys the transmitter.", "guide": "s18"}, {"section": "Course quiz", "question": "The quality of the antenna determines the S/N ratio.", "options": ["Yes", "No"], "correct": 1, "info": "(Course quiz Q48) CHECK: not stated in the decks. S/N also depends on noise, power, path and receiver, so I chose No. Confirm with the instructor.", "guide": "s18"}, {"section": "Course quiz", "question": "MFC is used for analogue interfaces for the ATS-R2 network in a VCS.", "options": ["True", "False"], "correct": 0, "info": "(Course quiz Q49) Deck 107: MFC card.", "guide": "s18"}, {"section": "Course quiz", "question": "Which receiver is selected as best by S/N?", "options": ["The one with the highest S/N", "The one with the lowest S/N", "The nearest one regardless of S/N"], "correct": 0, "info": "(Course quiz Q50) Best signal selection.", "guide": "s18"}, {"section": "Course quiz", "question": "What is the primary disadvantage of VoIP?", "options": ["Latency (delay) and packet loss", "It cannot carry voice", "It needs one wire pair per call"], "correct": 0, "info": "(Course quiz Q50) Packets can be delayed or lost.", "guide": "s18"}, {"section": "Course quiz", "question": "What is the function of the oscillator in the transmitter?", "options": ["Generate the carrier frequency", "Amplify the audio", "Match the antenna"], "correct": 0, "info": "(Course quiz Q50) Deck 101.", "guide": "s18"}, {"section": "Course quiz", "question": "In which OSI layers does QSIG work?", "options": ["Network layer", "Data link layer", "Physical layer", "Presentation layer"], "correct": [0, 1, 2], "info": "(Course quiz Q51) Deck 107 protocol stack.", "guide": "s18"}, {"section": "Course quiz", "question": "Capacity of one digital voice channel, in kbit/s?", "options": ["64", "32", "8", "2048"], "correct": 0, "info": "(Course quiz Q52) 8000 samples × 8 bits.", "guide": "s18"}, {"section": "Course quiz", "question": "Signalling standard for radio in VCS is ...&M (contact).", "options": ["E", "A", "R", "Q"], "correct": 0, "info": "(Course quiz Q53) E&M, deck 105.", "guide": "s18"}];
+/* ============================================================ */
+
+const PASS_MARK = 75;
+const TIMER_SECONDS_PER_Q = 90;
+const FINAL_EXAM_SIZE = 50;
+const MIN_PER_SECTION = 3;
+const HISTORY_KEY = "atsep_com_voice_history_v1";
+const HISTORY_MAX = 30;
+const STATS_KEY = "atsep_com_voice_stats_v1";
+const MASTER_STREAK = 3;
+const qid = q => q.section + "|" + q.question;
+function loadStats(){ try{ return JSON.parse(localStorage.getItem(STATS_KEY)) || {}; }catch(e){ return {}; } }
+function saveStats(s){ try{ localStorage.setItem(STATS_KEY, JSON.stringify(s)); }catch(e){} }
+function recordResult(q, ok, stats){
+  const s = stats[qid(q)] || (stats[qid(q)] = {seen:0, right:0, streak:0, lastWrong:false});
+  s.seen++;
+  if(ok){ s.right++; s.streak++; s.lastWrong = false; } else { s.streak = 0; s.lastWrong = true; }
+}
+function isWeak(s){ return !!s && s.seen > 0 && s.streak < MASTER_STREAK && (s.lastWrong || s.right / s.seen < 0.6); }
+function weakPool(){ const st = loadStats(); return QUESTIONS.filter(q => isWeak(st[qid(q)])); }
+
+const sections = [...new Set(QUESTIONS.map(q => q.section))];
+const app = document.getElementById("app");
+
+let state = {
+  screen: "home",           // home | quiz | results
+  mode: "module",           // module | final | custom
+  selectedSection: sections[0] || null,
+  selectedCustom: new Set(),
+  instantFeedback: true,
+  timerOn: false,
+  quiz: null,               // { questions: [...], mode, poolLabel }
+  answers: {},               // qIndex -> optionIndex
+  locked: {},                 // qIndex -> true once answered w/ instant feedback
+  submitted: false,
+  timeLeft: 0,
+  timerHandle: null,
+  activeIndex: 0,
+  confirmSwitch: null,
+  fcSel: "all",
+  flash: null,
+  searchQ: ""
+};
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function isCorrect(q, ans){
+  if(q.multi) return Array.isArray(ans) && ans.length === q.correct.length && q.correct.every(c => ans.includes(c));
+  return ans === q.correct;
+}
+
+const GLOSSARY = {"A-G": "Air-Ground", "G-G": "Ground-Ground", "AGC": "Automatic Gain Control", "ANSP": "Air Navigation Service Provider", "ATG": "Recording of the screen image", "ATSEP": "Air Traffic Safety Electronics Personnel", "AVR": "Ambient Voice Recording", "BER": "Bit Error Rate", "BSS": "Best Signal Selection", "BVCS": "Back-up Voice Communication System", "CLIMAX": "Offset carrier operation from several sites", "CWP": "Controller Working Position", "DA": "Direct Access", "DSB-TC": "Double Sideband, Transmitted Carrier", "DTMF": "Dual Tone Multi-Frequency", "ESD": "Electrostatic Discharge", "EVCS": "Emergency Voice Communication System", "IA": "Instantaneous Access", "IDA": "Indirect Access", "IF": "Intermediate Frequency", "LAN": "Local Area Network", "LB": "Local Battery", "MFC": "Multi-Frequency Compelled", "PABX": "Private Automatic Branch Exchange", "PCM": "Pulse Code Modulation", "PLL": "Phase Locked Loop", "PSTN": "Public Switched Telephone Network", "PTT": "Push To Talk", "QSIG": "Q-interface signalling", "RCE": "Remote Control Equipment", "RTP": "Real-time Transport Protocol", "SDP": "Session Description Protocol", "SINAD": "Signal to Noise and Distortion ratio", "SIP": "Session Initiation Protocol", "TDM": "Time Division Multiplexing", "TMCS": "Technical Monitoring and Control System", "VCS": "Voice Communication System", "VOGAD": "Voice Operated Gain Adjustment Device", "VSAT": "Very Small Aperture Terminal", "VSWR": "Voltage Standing Wave Ratio"};
+const ABBR_RE = new RegExp("(?<![A-Za-z0-9-])(" + Object.keys(GLOSSARY).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\\/-]/g,"\\$&")).join("|") + ")(?![A-Za-z0-9-])", "g");
+function abbrFound(q){
+  const text = q.question + " " + correctText(q) + " " + (q.info || "");
+  const found = [], seen = new Set(); let m;
+  ABBR_RE.lastIndex = 0;
+  while((m = ABBR_RE.exec(text))){ if(!seen.has(m[1])){ seen.add(m[1]); found.push(m[1]); } }
+  return found;
+}
+function extraHtml(q){
+  const found = abbrFound(q);
+  const abbr = found.length ? `<div class="abbr">${found.map(k=>`<b>${k}</b> ${GLOSSARY[k]}`).join(" · ")}</div>` : "";
+  const ans = correctText(q);
+  const term = q.question.replace(/\\s+/g, " ") + (ans.length < 40 ? " " + ans : "") + " aviation";
+  const url = "https://www.google.com/search?q=" + encodeURIComponent(term);
+  const g = q.guide ? `<a class="more" href="com_voice_guide.html#${q.guide}">Read it in the guide →</a><br>` : "";
+  return abbr + g + `<a class="more" href="${url}" target="_blank" rel="noopener noreferrer">More info on Google ↗</a>`;
+}
+
+function correctText(q){
+  return Array.isArray(q.correct) ? q.correct.map(c=>q.options[c]).join(" + ") : q.options[q.correct];
+}
+function yourText(q, ans){
+  if(ans === undefined) return "No answer";
+  return Array.isArray(ans) ? ans.map(a=>q.options[a]).join(" + ") : q.options[ans];
+}
+
+function buildQuestionInstance(q){
+  const fixed = /^(True|Yes|No)$/.test(q.options[0]) && q.options.length === 2;
+  const list = q.options.map((opt,i)=>({opt,i}));
+  const optOrder = fixed ? list : shuffle(list);
+  const newCorrect = optOrder.findIndex(o => o.i === q.correct);
+  if(Array.isArray(q.correct)){
+    const nc = optOrder.map((o,idx)=> q.correct.includes(o.i) ? idx : -1).filter(x=>x>=0);
+    return { section: q.section, question: q.question, options: optOrder.map(o=>o.opt), correct: nc, multi: true, info: q.info, guide: q.guide, fig: q.fig };
+  }
+  return { section: q.section, question: q.question, options: optOrder.map(o=>o.opt), correct: newCorrect, info: q.info, guide: q.guide, fig: q.fig };
+}
+
+function poolForSelection(){
+  if(state.mode === "module"){
+    return QUESTIONS.filter(q => q.section === state.selectedSection);
+  }
+  if(state.mode === "weak") return weakPool();
+  if(state.mode === "custom"){
+    if(state.selectedCustom.size === 0) return [];
+    return QUESTIONS.filter(q => state.selectedCustom.has(q.section));
+  }
+  return QUESTIONS; // final
+}
+
+function buildFinalExam(){
+  const bySection = {};
+  sections.forEach(s => bySection[s] = shuffle(QUESTIONS.filter(q=>q.section===s)));
+  let picked = [];
+  sections.forEach(s => { picked = picked.concat(bySection[s].slice(0, MIN_PER_SECTION)); });
+  const used = new Set(picked);
+  const remaining = shuffle(QUESTIONS.filter(q => !used.has(q)));
+  let i = 0;
+  while(picked.length < FINAL_EXAM_SIZE && i < remaining.length){
+    picked.push(remaining[i]); i++;
+  }
+  return shuffle(picked).slice(0, Math.min(FINAL_EXAM_SIZE, picked.length));
+}
+
+function startQuiz(){
+  let pool;
+  let label;
+  if(state.mode === "module"){
+    pool = poolForSelection();
+    label = state.selectedSection;
+  } else if(state.mode === "custom"){
+    pool = poolForSelection();
+    label = "Custom (" + state.selectedCustom.size + " section" + (state.selectedCustom.size===1?"":"s") + ")";
+  } else if(state.mode === "weak"){
+    pool = weakPool();
+    label = "Weak spots";
+  } else {
+    pool = buildFinalExam();
+    label = "Final Exam";
+  }
+  if(!pool || pool.length === 0) return;
+  const instances = shuffle(pool).map(buildQuestionInstance);
+  state.quiz = { questions: instances, mode: state.mode, poolLabel: label };
+  state.answers = {};
+  state.locked = {};
+  state.submitted = false;
+  state.activeIndex = 0;
+  state.screen = "quiz";
+  if(state.timerOn){
+    state.timeLeft = instances.length * TIMER_SECONDS_PER_Q;
+    startTimer();
+  }
+  render();
+  setTimeout(()=> setupObserver(), 50);
+}
+
+function startTimer(){
+  clearInterval(state.timerHandle);
+  state.timerHandle = setInterval(()=>{
+    state.timeLeft--;
+    updateTimerDisplay();
+    if(state.timeLeft <= 0){
+      clearInterval(state.timerHandle);
+      submitQuiz();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay(){
+  const el = document.getElementById("timerDisplay");
+  if(!el) return;
+  const m = Math.floor(state.timeLeft/60);
+  const s = state.timeLeft%60;
+  el.textContent = m + ":" + String(s).padStart(2,"0");
+  el.classList.toggle("low", state.timeLeft <= 30);
+}
+
+function selectAnswer(qIndex, optIndex){
+  if(state.submitted) return;
+  if(state.instantFeedback && state.locked[qIndex] !== undefined) return;
+  const mq = state.quiz.questions[qIndex];
+  if(mq && mq.multi){
+    const cur = Array.isArray(state.answers[qIndex]) ? state.answers[qIndex].slice() : [];
+    const k = cur.indexOf(optIndex);
+    if(k >= 0) cur.splice(k,1); else cur.push(optIndex);
+    if(cur.length) state.answers[qIndex] = cur; else delete state.answers[qIndex];
+    render();
+    setTimeout(()=> setupObserver(), 30);
+    return;
+  }
+  state.answers[qIndex] = optIndex;
+  if(state.instantFeedback){
+    state.locked[qIndex] = true;
+  }
+  render();
+  setTimeout(()=> setupObserver(), 30);
+}
+
+function checkMulti(qIndex){
+  if(state.answers[qIndex] && state.answers[qIndex].length){
+    state.locked[qIndex] = true;
+    render();
+    setTimeout(()=> setupObserver(), 30);
+  }
+}
+
+function unansweredCount(){
+  return state.quiz.questions.length - Object.keys(state.answers).length;
+}
+
+function submitQuiz(force){
+  if(!force && unansweredCount() > 0){
+    state.confirmSwitch = "submit-blank";
+    render();
+    return;
+  }
+  clearInterval(state.timerHandle);
+  state.submitted = true;
+  state.screen = "results";
+  saveAttempt();
+  render();
+  window.scrollTo(0,0);
+}
+
+function scoreQuiz(){
+  const qs = state.quiz.questions;
+  let correct = 0;
+  const bySection = {};
+  qs.forEach((q,i)=>{
+    if(!bySection[q.section]) bySection[q.section] = {correct:0, total:0};
+    bySection[q.section].total++;
+    if(isCorrect(q, state.answers[i])){ correct++; bySection[q.section].correct++; }
+  });
+  const pct = Math.round((correct / qs.length) * 100);
+  return { correct, total: qs.length, pct, bySection };
+}
+
+function loadHistory(){
+  try{
+    const raw = localStorage.getItem(HISTORY_KEY);
+    return raw ? JSON.parse(raw) : [];
+  }catch(e){ return []; }
+}
+
+function saveAttempt(){
+  const { pct } = scoreQuiz();
+  const entry = { date: new Date().toISOString(), mode: state.quiz.mode, label: state.quiz.poolLabel, pct };
+  try{
+    let hist = loadHistory();
+    hist.unshift(entry);
+    hist = hist.slice(0, HISTORY_MAX);
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(hist));
+  }catch(e){ /* storage unavailable — continue without saving */ }
+  const st = loadStats();
+  state.quiz.questions.forEach((q,i)=>{ if(state.answers[i] !== undefined) recordResult(q, isCorrect(q, state.answers[i]), st); });
+  saveStats(st);
+}
+
+function resetHistory(){
+  try{ localStorage.removeItem(HISTORY_KEY); localStorage.removeItem(STATS_KEY); }catch(e){}
+  render();
+}
+
+function retryQuiz(){
+  const pool = state.quiz.questions.map(q => ({ section: q.section, question: q.question, options: q.options, correct: q.correct }));
+  // reshuffle option order fresh
+  const base = pool.map(q => {
+    const original = QUESTIONS.find(o => o.question === q.question && o.section === q.section) || q;
+    return original;
+  });
+  const instances = shuffle(base).map(buildQuestionInstance);
+  state.quiz.questions = instances;
+  state.answers = {};
+  state.locked = {};
+  state.submitted = false;
+  state.activeIndex = 0;
+  state.screen = "quiz";
+  if(state.timerOn){ state.timeLeft = instances.length * TIMER_SECONDS_PER_Q; startTimer(); }
+  render();
+  setTimeout(()=> setupObserver(), 50);
+}
+
+function retakeIncorrect(){
+  const qs = state.quiz.questions;
+  const wrongOriginals = [];
+  qs.forEach((q,i)=>{
+    if(!isCorrect(q, state.answers[i])){
+      const original = QUESTIONS.find(o => o.question === q.question && o.section === q.section);
+      if(original) wrongOriginals.push(original);
+    }
+  });
+  if(wrongOriginals.length === 0) return;
+  const instances = shuffle(wrongOriginals).map(buildQuestionInstance);
+  state.quiz = { questions: instances, mode: state.quiz.mode, poolLabel: state.quiz.poolLabel + " · incorrect" };
+  state.answers = {};
+  state.locked = {};
+  state.submitted = false;
+  state.activeIndex = 0;
+  state.screen = "quiz";
+  if(state.timerOn){ state.timeLeft = instances.length * TIMER_SECONDS_PER_Q; startTimer(); }
+  render();
+  setTimeout(()=> setupObserver(), 50);
+}
+
+function goHome(force){
+  if(state.screen === "quiz" && !force){
+    state.confirmSwitch = "leave-quiz";
+    render();
+    return;
+  }
+  clearInterval(state.timerHandle);
+  state.screen = "home";
+  state.quiz = null;
+  render();
+}
+
+let observer = null;
+function setupObserver(){
+  if(observer) observer.disconnect();
+  const cards = document.querySelectorAll(".q-card");
+  if(!cards.length) return;
+  observer = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        const idx = parseInt(e.target.dataset.qindex,10);
+        state.activeIndex = idx;
+      }
+    });
+  }, { threshold: 0.6 });
+  cards.forEach(c => observer.observe(c));
+}
+
+document.addEventListener("keydown", (e)=>{
+  if(state.screen !== "quiz" || state.submitted) return;
+  const key = e.key.toLowerCase();
+  if(["a","b","c","d","e","f","g"].includes(key)){
+    const letterIndex = {a:0,b:1,c:2,d:3,e:4,f:5,g:6}[key];
+    const q = state.quiz.questions[state.activeIndex];
+    if(q && letterIndex < q.options.length){
+      selectAnswer(state.activeIndex, letterIndex);
+    }
+  } else if(e.key === "Enter"){
+    submitQuiz(false);
+  }
+});
+
+function fmtDate(iso){
+  const d = new Date(iso);
+  return d.toLocaleDateString(undefined,{month:"short",day:"numeric"}) + " " + d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});
+}
+
+function flashPool(v){
+  if(v === "weak") return { pool: weakPool(), label: "Weak spots" };
+  if(v.startsWith("sec:")){ const s = sections[parseInt(v.slice(4),10)]; return { pool: QUESTIONS.filter(q=>q.section===s), label: s }; }
+  return { pool: QUESTIONS, label: "All questions" };
+}
+
+function studyToolsHtml(){
+  const opts = [["all","All questions ("+QUESTIONS.length+")"]]
+    .concat(sections.map((s,i)=>["sec:"+i, s+" ("+QUESTIONS.filter(q=>q.section===s).length+")"]))
+    .concat([["weak","Weak spots ("+weakPool().length+")"]]);
+  return `<div class="panel">
+    <h2 class="section-title">Study tools</h2>
+    <select class="sel" id="fcSel">${opts.map(o=>`<option value="${o[0]}" ${o[0]===state.fcSel?'selected':''}>${o[1].replace(/&/g,'&amp;')}</option>`).join("")}</select>
+    <button class="primary" id="fcBtn">Start flashcards</button>
+    <button class="ghost" id="searchBtn">🔍 Search questions</button>
+  </div>`;
+}
+
+function dashboardHtml(hist){
+  const st = loadStats();
+  const mastered = QUESTIONS.filter(q => (st[qid(q)]||{}).streak >= MASTER_STREAK).length;
+  const attempted = QUESTIONS.filter(q => (st[qid(q)]||{}).seen > 0).length;
+  const weak = weakPool().length;
+  const pct = Math.round(mastered / QUESTIONS.length * 100);
+  const pts = hist.slice(0,15).reverse();
+  let chart = '<p class="empty-note">Complete 2 quizzes to see your score trend.</p>';
+  if(pts.length >= 2){
+    const X = i => 24 + i * (284 / (pts.length - 1)), Y = v => 10 + (100 - v) * 0.9;
+    chart = `<svg class="chart" viewBox="0 0 320 116" role="img" aria-label="Score trend">
+      <line x1="24" x2="312" y1="${Y(PASS_MARK)}" y2="${Y(PASS_MARK)}" stroke="var(--good)" stroke-dasharray="4 3" stroke-width="1"/>
+      <text x="0" y="${Y(PASS_MARK)+3}">${PASS_MARK}</text><text x="6" y="13">100</text><text x="12" y="103">0</text>
+      <polyline fill="none" stroke="var(--accent)" stroke-width="2" points="${pts.map((p,i)=>X(i)+','+Y(p.pct)).join(' ')}"/>
+      ${pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.pct)}" r="3" fill="var(--accent)"/>`).join('')}
+    </svg>`;
+  }
+  const secRows = sections.map(s=>{
+    const qs = QUESTIONS.filter(q=>q.section===s);
+    let seen = 0, right = 0, m = 0;
+    qs.forEach(q=>{ const x = st[qid(q)]; if(x){ seen += x.seen; right += x.right; if(x.streak >= MASTER_STREAK) m++; } });
+    const a = seen ? Math.round(right/seen*100) : null;
+    return `<div class="secacc"><div class="r"><span>${s}</span><em>${a===null?'—':a+'%'} · ${m}/${qs.length} mastered</em></div>
+      <div class="bar"><i style="width:${a||0}%"></i></div></div>`;
+  }).join("");
+  return `<div class="panel">
+    <h2 class="section-title">Progress</h2>
+    <div class="tiles"><div class="tile"><b>${mastered}</b><span>mastered</span></div><div class="tile"><b>${attempted}</b><span>attempted</span></div><div class="tile"><b>${weak}</b><span>weak spots</span></div></div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    <p class="best-line" style="margin-top:6px">${pct}% of ${QUESTIONS.length} questions mastered (right ${MASTER_STREAK} times in a row)</p>
+    <div class="sub">Score trend (last ${Math.min(pts.length,15) || 15})</div>${chart}
+    <div class="sub">Accuracy by section</div>${secRows}
+  </div>`;
+}
+
+function startFlash(){
+  const { pool, label } = flashPool(state.fcSel);
+  if(!pool.length) return;
+  state.flash = { deck: shuffle(pool), i: 0, revealed: false, knew: 0, label };
+  state.screen = "flash";
+  render();
+  window.scrollTo(0,0);
+}
+function flashMark(ok){
+  const f = state.flash, st = loadStats();
+  recordResult(f.deck[f.i], ok, st); saveStats(st);
+  if(ok) f.knew++;
+  f.i++; f.revealed = false;
+  render();
+}
+function renderFlash(){
+  const f = state.flash;
+  const done = f.i >= f.deck.length;
+  let body;
+  if(done){
+    body = `<div class="panel"><h2 class="section-title">Deck complete</h2>
+      <p style="font-size:15px;margin:8px 0 14px">You knew <strong>${f.knew}</strong> of ${f.deck.length}.</p>
+      <button class="primary" id="fcAgain">Go again</button><button class="ghost" id="fcHome">Back to Home</button></div>`;
+  } else {
+    const q = f.deck[f.i];
+    body = `<div class="panel fc"><div class="q-num">${q.section} · ${f.i+1} / ${f.deck.length}</div>
+      <div class="q-text">${q.question}${q.fig||''}</div>
+      ${f.revealed ? `<div class="infobox"><strong>Answer: ${correctText(q)}</strong>${q.info || ''}${extraHtml(q)}</div>
+        <div class="btnrow"><button class="ghost" id="fcNo">✗ Didn't know</button><button class="primary" id="fcYes">✓ Knew it</button></div>`
+        : `<button class="primary" id="fcShow">Show answer</button>`}
+      <button class="ghost" id="fcHome">Back to Home</button></div>`;
+  }
+  app.innerHTML = `<header class="top"><h1>Flashcards</h1><span class="tag">${f.label}</span></header>${body}`;
+  const on = (id, fn) => { const e = document.getElementById(id); if(e) e.onclick = fn; };
+  on("fcShow", ()=>{ f.revealed = true; render(); });
+  on("fcYes", ()=>flashMark(true));
+  on("fcNo", ()=>flashMark(false));
+  on("fcAgain", startFlash);
+  on("fcHome", ()=>{ state.screen = "home"; render(); });
+}
+
+function searchResultsHtml(){
+  const words = state.searchQ.toLowerCase().split(/\s+/).filter(Boolean);
+  if(!words.length || state.searchQ.trim().length < 2) return '<p class="empty-note">Type at least 2 letters, e.g. "squelch", "QSIG" or "CLIMAX".</p>';
+  const hits = QUESTIONS.filter(q=>{
+    const t = (q.question+" "+q.options.join(" ")+" "+(q.info||"")+" "+q.section+" "+abbrFound(q).map(k=>GLOSSARY[k]).join(" ")).toLowerCase();
+    return words.every(w=>t.includes(w));
+  });
+  if(!hits.length) return '<p class="empty-note">No matches.</p>';
+  return `<p class="best-line">${hits.length} match${hits.length===1?'':'es'}${hits.length>40?' (showing 40)':''}</p>` +
+    hits.slice(0,40).map(q=>`<div class="sres"><div class="sec">${q.section}</div><div>${q.question}${q.fig||''}</div>
+      <div class="ans">${correctText(q)}</div><div class="inf">${q.info||''}${extraHtml(q)}</div></div>`).join("");
+}
+function renderSearch(){
+  app.innerHTML = `<header class="top"><h1>Search</h1><span class="tag">${QUESTIONS.length} questions</span></header>
+    <div class="panel"><input class="srch" id="srch" type="search" placeholder="Search questions, answers and explanations" value="${state.searchQ.replace(/"/g,'&quot;')}" autocomplete="off">
+    <div id="sresults">${searchResultsHtml()}</div>
+    <button class="ghost" id="srchHome">Back to Home</button></div>`;
+  const i = document.getElementById("srch");
+  i.oninput = ()=>{ state.searchQ = i.value; document.getElementById("sresults").innerHTML = searchResultsHtml(); };
+  document.getElementById("srchHome").onclick = ()=>{ state.screen = "home"; render(); };
+}
+
+function render(){
+  if(state.screen === "flash") return renderFlash();
+  if(state.screen === "search") return renderSearch();
+  if(state.screen === "home") return renderHome();
+  if(state.screen === "quiz") return renderQuiz();
+  if(state.screen === "results") return renderResults();
+}
+
+function renderHome(){
+  const hist = loadHistory();
+  const best = hist.length ? Math.max(...hist.map(h=>h.pct)) : null;
+
+  let poolCount = poolForSelection().length;
+  let startEnabled = poolCount > 0;
+  if(state.mode === "final") { poolCount = QUESTIONS.length; startEnabled = QUESTIONS.length > 0; }
+
+  const modeTabs = `
+    <div class="mode-tabs">
+      <button data-mode="module" class="${state.mode==='module'?'active':''}">Module</button>
+      <button data-mode="final" class="${state.mode==='final'?'active':''}">Final</button>
+      <button data-mode="custom" class="${state.mode==='custom'?'active':''}">Custom</button>
+      <button data-mode="weak" class="${state.mode==='weak'?'active':''}">Weak</button>
+    </div>`;
+
+  let modeBody = "";
+  if(state.mode === "module"){
+    modeBody = `<h2 class="section-title">Pick a section</h2><div class="section-list">` +
+      sections.map(s => {
+        const count = QUESTIONS.filter(q=>q.section===s).length;
+        return `<div class="section-row ${s===state.selectedSection?'selected':''}" data-section="${s}">
+          <div class="row-flex"><span class="radio-dot"></span><span class="name">${s}</span></div>
+          <span class="count">${count} Q</span>
+        </div>`;
+      }).join("") + `</div>`;
+  } else if(state.mode === "custom"){
+    modeBody = `<h2 class="section-title">Select sections to mix</h2><div class="section-list">` +
+      sections.map(s => {
+        const count = QUESTIONS.filter(q=>q.section===s).length;
+        const sel = state.selectedCustom.has(s);
+        return `<div class="section-row ${sel?'selected':''}" data-customsection="${s}">
+          <div class="row-flex"><span class="check-box"></span><span class="name">${s}</span></div>
+          <span class="count">${count} Q</span>
+        </div>`;
+      }).join("") + `</div>`;
+  } else if(state.mode === "weak"){
+    modeBody = `<p class="pool-line">${poolCount ? 'Questions you have missed recently or get wrong more than 40% of the time. Get one right 3 times in a row to clear it.' : 'No weak spots yet. Take a quiz or flashcards and the questions you miss will collect here.'}</p>`;
+  } else {
+    modeBody = `<p class="pool-line">${FINAL_EXAM_SIZE} questions drawn from all sections. Every section is guaranteed at least ${MIN_PER_SECTION}.</p>`;
+  }
+
+  app.innerHTML = `
+    <header class="top" id="titleHome">
+      <h1>ATSEP COM Voice Quiz</h1>
+      <span class="tag">${QUESTIONS.length} questions loaded</span>
+    </header>
+
+    <div class="panel"><a class="more" style="margin-top:0" href="com_voice_guide.html">📘 Open the study guide</a></div>
+
+    <div class="panel">
+      ${modeTabs}
+      ${modeBody}
+      <p class="pool-line">Questions in pool: ${poolCount}</p>
+
+      <div class="toggle-row">
+        <span>Instant feedback</span>
+        <div class="switch ${state.instantFeedback?'on':''}" id="toggleFeedback"></div>
+      </div>
+      <div class="toggle-row">
+        <span>Timer (1.5 min / question)</span>
+        <div class="switch ${state.timerOn?'on':''}" id="toggleTimer"></div>
+      </div>
+
+      <button class="primary" id="startBtn" ${startEnabled?'':'disabled'} style="margin-top:14px">Start Quiz</button>
+    </div>
+
+    ${studyToolsHtml()}
+    ${dashboardHtml(hist)}
+
+    <div class="panel">
+      <h2 class="section-title">Previous Attempts</h2>
+      ${hist.length ? `<p class="best-line">All-time best: <strong>${best}%</strong></p>` : ''}
+      ${hist.length === 0 ? '<p class="empty-note">No attempts yet.</p>' :
+        hist.slice(0,5).map((h,i)=>{
+          const prev = hist[i+1];
+          let trendCls = "flat", trendChar = "→";
+          if(prev){
+            if(h.pct > prev.pct){ trendCls="up"; trendChar="↑"; }
+            else if(h.pct < prev.pct){ trendCls="down"; trendChar="↓"; }
+          }
+          return `<div class="history-item">
+            <span class="label">${fmtDate(h.date)} · ${h.label}</span>
+            <span><span class="score">${h.pct}%</span><span class="trend ${trendCls}">${trendChar}</span></span>
+          </div>`;
+        }).join("")
+      }
+      ${hist.length ? `<button class="ghost" id="resetHistBtn">Reset History &amp; Progress</button>` : ''}
+    </div>
+  `;
+
+  document.getElementById("titleHome").onclick = ()=>{};
+  document.querySelectorAll("[data-mode]").forEach(b=>{
+    b.onclick = ()=>{ state.mode = b.dataset.mode; render(); };
+  });
+  document.querySelectorAll("[data-section]").forEach(b=>{
+    b.onclick = ()=>{ state.selectedSection = b.dataset.section; render(); };
+  });
+  document.querySelectorAll("[data-customsection]").forEach(b=>{
+    b.onclick = ()=>{
+      const s = b.dataset.customsection;
+      if(state.selectedCustom.has(s)) state.selectedCustom.delete(s);
+      else state.selectedCustom.add(s);
+      render();
+    };
+  });
+  const fb = document.getElementById("toggleFeedback");
+  if(fb) fb.onclick = ()=>{ state.instantFeedback = !state.instantFeedback; render(); };
+  const tm = document.getElementById("toggleTimer");
+  if(tm) tm.onclick = ()=>{ state.timerOn = !state.timerOn; render(); };
+  const startBtn = document.getElementById("startBtn");
+  if(startBtn) startBtn.onclick = startQuiz;
+  const fcs = document.getElementById("fcSel");
+  if(fcs) fcs.onchange = ()=>{ state.fcSel = fcs.value; };
+  const fcb = document.getElementById("fcBtn");
+  if(fcb) fcb.onclick = startFlash;
+  const sb = document.getElementById("searchBtn");
+  if(sb) sb.onclick = ()=>{ state.screen = "search"; render(); window.scrollTo(0,0); };
+  const resetBtn = document.getElementById("resetHistBtn");
+  if(resetBtn) resetBtn.onclick = resetHistory;
+}
+
+function renderQuiz(){
+  const qs = state.quiz.questions;
+  const answeredCount = Object.keys(state.answers).length;
+  const pct = Math.round((answeredCount / qs.length) * 100);
+
+  const cardsHtml = qs.map((q,i)=>{
+    const letters = ["A","B","C","D","E","F","G"];
+    const userAns = state.answers[i];
+    const locked = state.instantFeedback && state.locked[i] !== undefined;
+    const optsHtml = q.options.map((opt,oi)=>{
+      let cls = "opt";
+      const isRight = q.multi ? q.correct.includes(oi) : oi === q.correct;
+      const isPicked = q.multi ? (Array.isArray(userAns) && userAns.includes(oi)) : userAns === oi;
+      if(locked){
+        if(isRight) cls += " correct";
+        else if(isPicked) cls += " incorrect";
+      } else if(isPicked){
+        cls += " selected";
+      }
+      return `<div class="${cls}" data-qi="${i}" data-oi="${oi}">
+        <span class="letter">${letters[oi]}</span><span>${opt}</span>
+      </div>`;
+    }).join("");
+    const wrong = locked && !isCorrect(q, userAns);
+    const infoHtml = wrong ? `<button class="ghost infobtn" data-info="${i}">ℹ ${q.infoOpen ? 'Hide info' : 'Why?'}</button>` +
+      (q.infoOpen ? `<div class="infobox"><strong>Correct answer: ${correctText(q)}</strong>${q.info || ''}${extraHtml(q)}</div>` : '') : '';
+    return `<div class="q-card" data-qindex="${i}">
+      <div class="q-num">Question ${i+1} of ${qs.length} · ${q.section}</div>
+      <div class="q-text">${q.question}${q.fig||''}</div>
+      ${q.multi ? `<div class="q-num" style="margin:-6px 0 10px">Select all that apply (${q.correct.length} correct)</div>` : ''}
+      ${optsHtml}
+      ${(q.multi && state.instantFeedback && !locked && Array.isArray(userAns) && userAns.length) ? `<button class="ghost checkbtn" data-check="${i}" style="margin-top:2px">Check answer</button>` : ''}
+      ${infoHtml}
+    </div>`;
+  }).join("");
+
+  app.innerHTML = `
+    <header class="top" id="titleQuiz" style="cursor:pointer">
+      <h1>ATSEP COM Voice Quiz</h1>
+      <span class="tag">${state.quiz.poolLabel}</span>
+    </header>
+    <div class="progress-bar"><div style="width:${pct}%"></div></div>
+    <div class="quiz-meta">
+      <span>${answeredCount} / ${qs.length} answered</span>
+      ${state.timerOn ? `<span class="timer" id="timerDisplay">--:--</span>` : ''}
+    </div>
+    ${cardsHtml}
+    <div class="submit-bar">
+      <button class="primary" id="submitBtn">Submit</button>
+      <p class="hint">Press <kbd>A</kbd> <kbd>B</kbd> <kbd>C</kbd> <kbd>D</kbd> to answer · <kbd>Enter</kbd> to submit</p>
+    </div>
+    ${state.confirmSwitch ? renderConfirmModal() : ''}
+  `;
+
+  document.getElementById("titleQuiz").onclick = ()=> goHome(false);
+  document.querySelectorAll(".opt").forEach(el=>{
+    el.onclick = ()=> selectAnswer(parseInt(el.dataset.qi,10), parseInt(el.dataset.oi,10));
+  });
+  document.querySelectorAll("[data-info]").forEach(el=>{
+    el.onclick = ()=>{
+      const q = state.quiz.questions[parseInt(el.dataset.info,10)];
+      q.infoOpen = !q.infoOpen;
+      render();
+      setTimeout(()=> setupObserver(), 30);
+    };
+  });
+  document.querySelectorAll("[data-check]").forEach(el=>{
+    el.onclick = ()=> checkMulti(parseInt(el.dataset.check,10));
+  });
+  document.getElementById("submitBtn").onclick = ()=> submitQuiz(false);
+  if(state.timerOn) updateTimerDisplay();
+  bindModal();
+}
+
+function renderConfirmModal(){
+  if(state.confirmSwitch === "submit-blank"){
+    return `<div class="modal-backdrop"><div class="modal">
+      <p>You've left ${unansweredCount()} question${unansweredCount()===1?'':'s'} blank. Blank answers count as incorrect. Submit anyway?</p>
+      <div class="actions">
+        <button class="ghost" id="modalCancel" style="margin-top:0">Cancel</button>
+        <button class="primary" id="modalConfirm">Submit anyway</button>
+      </div>
+    </div></div>`;
+  }
+  if(state.confirmSwitch === "leave-quiz"){
+    return `<div class="modal-backdrop"><div class="modal">
+      <p>A quiz is in progress. Leaving now will discard your current answers. Continue?</p>
+      <div class="actions">
+        <button class="ghost" id="modalCancel" style="margin-top:0">Stay</button>
+        <button class="primary" id="modalConfirm">Leave quiz</button>
+      </div>
+    </div></div>`;
+  }
+  return "";
+}
+
+function bindModal(){
+  const cancel = document.getElementById("modalCancel");
+  const confirm = document.getElementById("modalConfirm");
+  if(cancel) cancel.onclick = ()=>{ state.confirmSwitch = null; render(); };
+  if(confirm) confirm.onclick = ()=>{
+    const type = state.confirmSwitch;
+    state.confirmSwitch = null;
+    if(type === "submit-blank") submitQuiz(true);
+    if(type === "leave-quiz") goHome(true);
+  };
+}
+
+function renderResults(){
+  const { correct, total, pct, bySection } = scoreQuiz();
+  const passed = pct >= PASS_MARK;
+  const hasIncorrect = correct < total;
+
+  app.innerHTML = `
+    <header class="top" id="titleResults" style="cursor:pointer">
+      <h1>ATSEP COM Voice Quiz</h1>
+      <span class="tag">${state.quiz.poolLabel}</span>
+    </header>
+    <div class="panel">
+      <div class="score-hero">
+        <div class="big ${passed?'pass':'fail'}">${pct}%</div>
+        <div class="verdict">${correct} / ${total} correct · ${passed ? 'Pass' : 'Below pass mark'} (${PASS_MARK}% required)</div>
+      </div>
+      <h2 class="section-title">Section breakdown</h2>
+      ${Object.keys(bySection).map(s=>{
+        const b = bySection[s];
+        const spct = Math.round((b.correct/b.total)*100);
+        return `<div class="breakdown-row"><span>${s}</span><span class="bfrac">${b.correct}/${b.total} · ${spct}%</span></div>`;
+      }).join("")}
+      <div class="results-actions" style="margin-top:14px">
+        <button class="ghost" id="retryBtn" style="margin-top:0">Retry</button>
+        <button class="ghost" id="retakeBtn" style="margin-top:0" ${hasIncorrect?'':'disabled'}>Retake Incorrect</button>
+      </div>
+      <button class="primary" id="homeBtn" style="margin-top:10px">Back to Home</button>
+    </div>
+    ${hasIncorrect ? `<div class="panel"><h2 class="section-title">Review incorrect answers</h2>` +
+      state.quiz.questions.map((q,i)=> isCorrect(q, state.answers[i]) ? '' :
+        `<details class="rev"><summary>${q.question}${q.fig||''}</summary>
+          <div class="infobox"><strong>Your answer: ${yourText(q, state.answers[i])}</strong><strong>Correct answer: ${correctText(q)}</strong>${q.info || ''}${extraHtml(q)}</div>
+        </details>`).join("") + `</div>` : ''}
+  `;
+  document.getElementById("titleResults").onclick = ()=> goHome(true);
+  document.getElementById("retryBtn").onclick = retryQuiz;
+  document.getElementById("retakeBtn").onclick = retakeIncorrect;
+  document.getElementById("homeBtn").onclick = ()=> goHome(true);
+}
+
+render();
+})();
+</script>
+</body>
+</html>
